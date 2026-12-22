@@ -1485,3 +1485,274 @@ The front is now shared by three speakers, the fold-down passes at −1.4 dBTP, 
 In Logic, Pro Tools Studio or Cubase Pro: duplicate the finished stereo session, switch the project to Atmos, send drums, bass and pads to the bed or to objects, make the lead an object, delete the mix-bus limiter, place things, then monitor binaural, 7.1.4 (if you can) and 2.0, and watch the loudness meter for −18. Export the ADM BWF and test the actual encoded file on a phone.
 
 > **Try It Yourself (30 mins):** (a) Explain in one sentence how the 7.1.4 mix can pass a true-peak check while its stereo fold-down fails. (b) In `objects_from`, move the guitars from 70° to 30° and rerun. What happens to the binaural correlation? (c) Listen to the binaural file on headphones, then the stereo master turned down 4 dB. Write one thing that's better and one that's worse. Then swap headphones with a friend and compare notes.
+
+## Part 6: Finishing in the Real World
+
+### 35. Mastering in Outline
+
+**Mastering** is the last pass: a fresh look at the finished mix (or a set of them), small corrections, final loudness, and correct files. It's quality control with taste. It isn't a rescue; a master can't turn down a snare that's glued into a stereo file.
+
+#### What Happens
+
+1. **Listen with references,** level matched, and write three notes at most.
+2. **Broad EQ.** Moves of half a dB to 2 dB. If you want 4 dB, reopen the mix.
+3. **Gentle compression,** 1–2 dB, or none at all.
+4. **Limiter,** for level and true-peak safety.
+5. **For an album or EP:** sequence, gaps, fades, and *relative* loudness, so the ballad isn't as loud as the rocker.
+6. **Export** each format, then listen to the exported file from beginning to end. People have released songs with a missing last second.
+
+#### Do It Yourself or Hire?
+
+| Do it yourself when | Hire when |
+|---|---|
+| It's a demo, a podcast, a game loop, a first single | It's an album you've spent a year on |
+| You can wait a week and return fresh | You can't hear below 60 Hz in your room |
+| Budget is zero | Going to vinyl, or a label is involved |
+
+What you're buying is a better room, an unbiased pair of ears and someone who'll tell you to fix the mix. Prices vary from modest per-song rates to a lot; ask for a sample, and ask how many revisions are included.
+
+**Automated mastering** (online services, and the assistant built into Logic) matches your song's tone and loudness to a learned target. It's fast, often perfectly acceptable, and can't tell that your "too dark" mix was dark on purpose. Useful for demos and as a second opinion.
+
+#### Sending a Mix to a Mastering Engineer
+
+- 24-bit or 32-bit float WAV at the session's sample rate. **No upsampling, no dither, no MP3.**
+- Mix-bus limiter **off** (glue compressor on is fine). Any peak level that isn't clipping is OK.
+- Leave a second of space at both ends, and don't fade unless the fade is final.
+- Include your limited rough so they know the feel you were after, plus references and artist, title and sequence.
+
+> **Try It Yourself (20 mins):** Write a one-page note to an imaginary mastering engineer for a song of yours: files, format, references, one worry. Then answer it as the engineer: which request really belongs in the mix? (b) Why send a file without dither if it's 24-bit and will be processed again?
+
+### 36. Podcasts and Dialogue
+
+Speech has one job: every word understood, without effort, by someone doing the dishes. That makes it simpler than music and much less forgiving.
+
+#### Recording
+
+- **One mic per person,** close (8–15 cm), slightly off to the side, and headphones for everybody.
+- Soft room. Kitchens and glass offices are the enemy.
+- **Remote guests: record each person locally** (a "double-ender"), using a service that does it for you or by asking them to record themselves too. The call's audio is just for talking. Clap once together at the start to help line things up.
+- Record each voice on **its own track.** Crosstalk can only be fixed when it's separate.
+- Take 20 seconds of room tone.
+
+#### The Speech Chain
+
+| Step | Starting point |
+|---|---|
+| Edit | Remove false starts; keep natural pauses |
+| Noise reduction | Light; 6–10 dB |
+| High-pass | 80 Hz (100 for higher voices) |
+| EQ | Small cut 200–400 for boxiness; small lift 3–5 kHz for clarity |
+| De-ess | 3–5 dB on the worst |
+| Compress | 3:1, 3–6 dB; a second gentle one if needed |
+| Match speakers | Each voice to the same short-term loudness |
+| Loudness | **−16 LUFS, true peak −1 dBTP** (Apple's recommendation) |
+
+Leave some breaths. Cutting every "um" makes people sound like navigation systems.
+
+**Music under speech:** duck it 12–20 dB below the voice and pick something without vocals. Test on a phone in a noisy place, since quiet words vanish there first.
+
+**A mono file is fine** for talk. If you do that, know your meter: the same mono voice measured as a one-channel file reads 3 LU lower than when it plays identically from both channels, because the standard adds channel powers. Players and hosts don't all handle this the same way, so decide on one format, measure the exported file, and check how your host describes it.
+
+#### Dialogue for Video and Games
+
+- **Dialogue first.** Mix the voice, then fit music and effects around it.
+- **Boom or lavalier?** A boom just out of frame sounds natural; a clip-on is consistent but hears clothing.
+- **ADR** (re-recording lines later) must match the original's distance and room. That's what the room tone and an impulse response are for.
+- Games: deliver voice files dry, consistent in loudness and mono. The engine adds position and room.
+- **Always include captions or a transcript.** Someone can't hear your excellent mix.
+
+> **Try It Yourself (30 mins):** Record a two-minute conversation with one microphone each. Run the chain, match the voices, and hit −16 LUFS. Listen on a phone with a tap running. Which words got lost? (b) Your finished episode is −19.2 LUFS with a true peak of −4. Can you reach −16 by gain alone and stay under −1?
+
+### 37. Delivery: Formats, Names and Metadata
+
+The mix is done. Now don't lose the race in the paperwork. Most rejected deliveries fail on something boring.
+
+#### File Formats
+
+| Format | Type | Use it for |
+|---|---|---|
+| **WAV / BWF** | Uncompressed | Masters, stems, anything another professional opens |
+| **AIFF** | Uncompressed | Same, Apple tradition |
+| **FLAC / ALAC** | Lossless, about half the size | Archives, downloads |
+| **AAC** | Lossy | Video, podcasts, Apple world |
+| **MP3** | Lossy | Podcasts and previews that must play anywhere |
+| **Opus** | Lossy, excellent at low bitrates | Web, games, voice chat |
+| **ADM BWF** | WAV plus position data | Atmos masters |
+
+**Lossless** means the exact samples come back. **Lossy** discards what a hearing model predicts you'll miss. Never encode lossy to lossy: keep a lossless master and make every version from it.
+
+#### A Delivery Folder
+
+```text
+LowTideSignal_v3_2026-12-22/
+  Masters/   LowTideSignal_Master_48k24.wav
+             LowTideSignal_Instrumental_48k24.wav
+             LowTideSignal_ACapella_48k24.wav
+  Stems/     01_Drums.wav  02_Bass.wav  03_Music.wav  04_Lead.wav  05_FX.wav
+  Spatial/   LowTideSignal_ADM_48k24.wav
+  README.txt (tempo, key, sample rate, versions, credits, contact)
+```
+
+- **Print alternates now:** instrumental, a cappella, a clean version, a TV mix (no lead). In a year your plugins won't open.
+- **Stems all start at the same sample zero** and are equal in length, so they line up when dropped in anywhere. Played together at 0 dB they should recreate the mix (minus mix-bus processing, which you should mention).
+- Say in the README whether effects are included.
+- Never name anything `final`. It'll be followed by `final2`.
+
+#### Metadata
+
+- **ISRC:** a unique code for one *recording*. Your distributor usually assigns it, or you can become a registrant. The same recording keeps its code everywhere; a remix or live take gets a new one, and your Atmos version may too. Ask.
+- **UPC / EAN:** the code for a *release* (single, EP, album).
+- **ISWC:** the code for the underlying *composition*.
+- **Credits:** legal names, roles, and writer splits, gathered while everyone's still friends.
+- WAV has no universal place for all this, so the release form is what counts. Spell names identically everywhere.
+
+To reach streaming services, an independent artist uses a **distributor**. They differ in yearly fee versus commission, whether music stays up if you stop paying, and whether they accept Atmos. Read that part before the logo.
+
+> [!IMPORTANT]
+> **Archive the raw tracks and a printed WAV of every processed track,** not just the session file. Sessions die with their software. WAVs from the 1990s still open.
+
+> **Try It Yourself (30 mins):** (a) Build the folder above for one of your songs, with a README. Then import only the stems into an empty project and check that they rebuild the mix. (b) You fix a typo in the title but the audio is unchanged. New ISRC? (c) You release an acoustic version. New ISRC? New ISWC?
+
+### 38. Stem Separation and AI Tools, Honestly
+
+Machine learning has made some impossible jobs ordinary. It has also made some bad ideas very easy.
+
+#### Stem Separation
+
+**Stem separation** takes a finished mix and estimates its parts: voice, drums, bass, other. Logic Pro has a Stem Splitter built in; other DAWs, web services and open-source tools such as **Demucs** do it too. (Demucs' original repository has been archived; its author maintains a fork. The code is MIT-licensed, while people have asked what the training data's research-only terms mean for the models, so look into that before building a business on it.)
+
+It's an *estimate*. Two sounds sharing the same frequencies at the same moment can't be un-added perfectly. Expect watery cymbals, ghostly reverb tails and bits of voice in the guitar. The parts sound better together than alone.
+
+| Good uses | Poor uses |
+|---|---|
+| Fixing your own old mix when the session is gone | Pretending you have multitracks |
+| Turning a voice up 2 dB in a live recording | A bare a cappella for a release |
+| Practice tracks; transcribing | Sampling a song without permission |
+| Studying how a record is arranged | Making "Atmos" from a stereo file for Apple Music, which its rules forbid |
+
+Separating a song doesn't change who owns it.
+
+#### Other Helpers
+
+- **Noise and reverb removal for speech:** remarkably good. Overdone, it makes people sound like robots reading ransom notes. Blend in some of the original.
+- **Mix assistants** suggest EQ and levels. Treat them as an intern: a fine first draft, no knowledge of what the song is about.
+- **Pitch and timing tools** have been "AI" longer than the marketing has.
+- **Text-based editing:** delete a word in the transcript and it's cut from the audio. A gift for podcasters. Check every join.
+- **Voice cloning and generation** can patch a word or invent a singer. Only with clear, written permission from the person (Section 39).
+- **Music generators:** *The "Pro Enough" Guide to Creative AI* covers prompts, plans and rights.
+
+#### Three Questions Before You Use One
+
+1. **Where does my audio go?** Uploading a client's unreleased song may break an agreement. Prefer tools that run on your computer.
+2. **Am I allowed to?** Tool license, song rights, person's consent: three separate yeses.
+3. **Would I tell the client?** If not, that's your answer.
+
+Some distributors and platforms ask you to disclose AI-generated content. Rules differ and are moving, so read the current form rather than relying on memory.
+
+> **Try It Yourself (20 mins):** Take a mix *you* made and still have the session for. Separate it with any tool, then compare the estimated voice with your real voice track. Note three differences. (b) A client asks you to "make an Atmos version" and sends one stereo WAV for an Apple Music release. What do you say?
+
+### 39. Rights and Consent When Recording People
+
+This is general information, mostly about the US, and not legal advice. For anything with money attached, talk to a lawyer who does music or media.
+
+#### One Song, Two Copyrights
+
+A released song contains a **composition** (melody and words) and a **sound recording** (this particular captured performance). They're separate works with potentially different owners. You can write a song and not own the recording; you can own a recording of someone else's song. Recording a cover needs permission for the composition (in the US, a mechanical license for audio-only releases; video is separate). *The "Pro Enough" Guide to Music Theory & Songwriting* goes further on writers' shares and collecting societies.
+
+Who owns the *recording* when a friend sings, you engineer and a drummer comes for an afternoon? Without a written agreement, the answer may be "it's complicated, and possibly all of you." So write it down.
+
+#### The One-Page Agreement
+
+Before or right after the session, everyone signs something covering:
+
+- Names, date, song titles, what each person did
+- Who **owns** the recording, and who wrote the song and in what shares
+- **Payment:** flat fee, share of income, or neither
+- **Credit:** exact spelling
+- **Permitted uses:** release, video, samples, future remixes
+- **AI and voice:** whether the voice may be cloned, modeled or used for training. If you don't intend it, say **no** in writing.
+- Who keeps the files, and for how long
+
+Decent templates are available from musicians' organizations and volunteer lawyers' groups for the arts.
+
+#### Recording Conversations
+
+Under US federal law, one participant's consent is generally enough to record a conversation. **Around eleven states generally require everyone's consent,** a few more do in particular situations, and other countries have their own rules, including privacy law about voices as personal data. When people are in different places, follow the strictest rule.
+
+The practical version: **always ask, and get the "yes" on the recording.** "I'm recording this for the podcast, is that OK?" It takes three seconds, and it's also simply polite.
+
+- Say when recording begins and *when it ends*.
+- Let guests ask for a cut before publication. Agree on a deadline.
+- **Children:** a parent or guardian's written permission, always.
+- Never hide a microphone.
+
+#### Voices and Likeness
+
+A person's voice may be protected by state "right of publicity" laws. Tennessee's **ELVIS Act** covers voices explicitly. A federal bill, the **NO FAKES Act**, would create a national right over digital replicas; a Senate committee approved it in June 2026, and this guide found no sign it had become law. The ethics don't need to wait: don't imitate, clone or "finish" someone's performance without permission.
+
+#### In the Studio
+
+You'll hear people off guard, singing badly, saying things between takes. Delete the talkback. Don't share rough takes. Don't post the funny outtake. An engineer's reputation is mostly discretion.
+
+> **Try It Yourself (20 mins):** Draft a one-page session agreement for an imaginary session where Jordan sings, Priya plays bass for a flat fee, and you engineer and mix. Which lines would have been awkward to ask *after* the song did well? (b) You're in a one-party state and interview someone in an all-party state. Which rule do you follow?
+
+### 40. "My Mix Sounds Bad, Now What?" A Troubleshooting Playbook
+
+Everyone's mix sounds bad at some point, normally around 11 p.m. The method doesn't change: **stop adding, find out where it goes wrong, fix it at the source.**
+
+```mermaid
+flowchart TD
+  A["It sounds bad"] --> B["Rest 15 minutes, then listen quietly"]
+  B --> C{"Bad on other speakers too?"}
+  C -->|"No"| D["It's your room: check on headphones and with references"]
+  C -->|"Yes"| E{"Still bad with all plugins bypassed?"}
+  E -->|"No"| F["Turn plugins back on one at a time"]
+  E -->|"Yes"| G{"Is one track bad on its own?"}
+  G -->|"Yes"| H["Repair or re-record it"]
+  G -->|"No"| I["Balance or arrangement: faders down, start again"]
+```
+
+*Figure 18. Start here, before you touch an EQ.*
+
+#### By Symptom
+
+| It's... | Likely cause | First things to try |
+|---|---|---|
+| **Muddy** | Several tracks piled up at 150–400 Hz | High-pass the parts that aren't bass; cut the *pad or guitars*, not everything; filter reverb lows |
+| **Harsh** | 2–5 kHz pile-up, over-bright boosts, clipping | Remove boosts first; check for clipped takes; tame cymbals |
+| **Thin** | Polarity or timing between mics; high-passes too high | Press Ø; mono test; lower the filters |
+| **Buried voice** | Masking, no rides | Ride the fader; dip guitars at 2–4 kHz; less reverb |
+| **Voice sits on top, disconnected** | Too dry or too loud | Share the room reverb with the band; lower 1 dB |
+| **Boomy in the car** | You couldn't hear the bass in your room | Compare with references; check on headphones |
+| **Lifeless** | Too much compression, attacks too fast | Bypass every compressor; bring back only the needed ones |
+| **Cluttered** | Too many parts | Mute something. Then mute something else |
+| **Small in mono** | Fake widening, out-of-phase pads | Correlation meter; narrow or replace the wide track |
+| **Quieter than everything else** | Spiky peaks eating the headroom | Tame drum peaks at the track; then the limiter |
+| **Pumping** | One loud low sound driving the bus compressor | High-pass the compressor's sidechain; less GR |
+| **Great yesterday, awful today** | Ears | That's why we sleep on it |
+
+#### Technical Trouble
+
+| Symptom | Check |
+|---|---|
+| No sound at all | Output device in the DAW; interface knob; a stray **solo** button; wrong headphone output |
+| No input | Track armed; correct input; 48V for a condenser; cable (swap it first) |
+| Hum at 50 or 60 Hz | Move the guitar or cable away from power supplies; balanced cables; laptop on battery. **Never remove a safety ground** |
+| Clicks while recording | Raise the buffer; close programs; use the maker's driver |
+| Clicks at edits | Short fades and crossfades |
+| Hearing yourself twice | Direct monitoring *and* software monitoring both on |
+| Everything's slow and low, or fast and high | Sample rate mismatch: 44.1 kHz audio in a 48 kHz project, unconverted |
+| Export sounds different | A plugin set to real-time only; a bypassed bus; normalization applied at export; your player "enhancing" |
+| Atmos mix strange on headphones | Wrong renderer; head tracking on; stereo version playing instead of Atmos |
+
+#### When You're Really Stuck
+
+1. **Save as a new version, pull all the faders down and rebalance in 15 minutes.** It beats an evening of tweaking more often than it should.
+2. **Compare with your rough mix.** If the rough feels better, find out what you ruined.
+3. **Ask one person one question.** Not "what do you think?" but "could you understand the second verse?"
+4. **Re-record.** Twenty minutes with a better mic position beats two hours of repair.
+5. **Let it go.** Finished songs teach more than perfect loops. Put it out, write down three lessons, start the next.
+
+That's really the whole craft. Good source, right distance, sane levels, honest balance, a few well-aimed tools, and checks on systems you don't control. You now know what each knob is for and what to measure when you're not sure. You're pro enough. Go press record.
+
+> **Try It Yourself (30 mins):** Open your worst old mix. Walk down Figure 18 without skipping steps and write the *single* cause you end up at. Fix just that and print a new version. (b) A friend's mix sounds good on their speakers, but boomy in every car. Is the problem more likely in the plugins or the room?
