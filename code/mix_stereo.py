@@ -50,7 +50,8 @@ def clean(tracks):
     t["snare_bot"] = -t["snare_bot"]                                       # polarity button
     early = int(0.002 * SR)
     t["overheads"] = np.concatenate([t["overheads"][early:], np.zeros((early, 2))])
-    t["lead"] = eq(t["lead"], ("hp", 90), ("hp", 90), ("peak", 320, 4, -6), ("highshelf", 9000, .7071, 2))
+    t["lead"] = eq(t["lead"], ("hp", 90), ("hp", 90), ("peak", 320, 4, -6),
+                   ("highshelf", 9000, .7071, 2))
     t["bass"] = eq(t["bass"], ("hp", 35), ("peak", 60, 1.2, -3), ("peak", 750, 1, 3))
     t["kick"] = eq(t["kick"], ("peak", 60, 1.2, 2), ("peak", 300, 1.2, -3))
     t["pad"] = width(eq(t["pad"], ("hp", 150), ("peak", 270, 0.9, -7)), 0.45)

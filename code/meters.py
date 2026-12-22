@@ -78,8 +78,8 @@ def band_db(x, lo, hi):
 
 def report(name, x):
     x2 = as2d(x)
-    line = (f"{name:<22} peak {sample_peak(x):6.1f}  true {true_peak(x):6.1f}  "
-            f"LUFS {lufs(x):6.1f}  crest {sample_peak(x) - float(db(rms(x))):5.1f}")
+    line = (f"{name:<22} peak {sample_peak(x):5.1f} true {true_peak(x):5.1f} "
+            f"LUFS {lufs(x):5.1f} crest {sample_peak(x) - float(db(rms(x))):4.1f}")
     if x2.shape[1] == 2:
-        line += f"  corr {correlation(x):+5.2f}  mono {mono_change(x):+5.1f} LU"
+        line += f" corr {correlation(x):+.2f} mono {mono_change(x):+.1f}"
     print(line)

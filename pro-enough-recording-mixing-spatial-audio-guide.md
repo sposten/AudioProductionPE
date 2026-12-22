@@ -41,12 +41,12 @@ Each step made it easier to fix things later. The habit that survived every step
 
 ```mermaid
 flowchart LR
-  A["Source and room"] --> B["Microphone"]
-  B --> C["Preamp and converter"]
-  C --> D["Recording and edit"]
-  D --> E["Mix: balance, EQ, dynamics, space"]
-  E --> F["Master and check"]
-  F --> G["Deliver: stereo, podcast, spatial"]
+  A["Source"] --> B["Mic"]
+  B --> C["Preamp"]
+  C --> D["Edit"]
+  D --> E["Mix"]
+  E --> F["Master"]
+  F --> G["Deliver"]
 ```
 
 *Figure 1. The chain. A problem is cheapest to fix at the box where it starts.*
@@ -146,7 +146,7 @@ Suppose your interface's converter reaches 0 dBFS when the preamp feeds it +4 dB
 Decibels don't add like money. Two *unrelated* sounds at 60 dB make 63, not 120. Sixteen unrelated tracks at −18 make about −6. Sixteen *identical* tracks would make +6 and clip. Real mixes land in between, so a mix bus that creeps up as you add tracks isn't a fault; it's arithmetic.
 
 > [!TIP]
-> **When someone gives you a level, repeat it back with the missing letters.** "Minus eighteen dBFS average, or minus eighteen LUFS?" You'll sound careful, not clueless, and about a third of the time you'll have caught a real mistake.
+> **When someone gives you a level, repeat it back with the missing letters.** "Minus eighteen dBFS average, or minus eighteen LUFS?" You'll sound careful, not clueless, and now and then you'll catch a real mistake.
 
 > **Try It Yourself (10 mins):** (a) A fader goes from −10 to −4. What happened to the amplitude? (b) Three unrelated machines each make 85 dB SPL where you stand. What's the total? (c) A file peaks at −3 dBFS and its RMS level is −19 dBFS. What's the crest factor? (d) A song measures −9 LUFS and a service plays it at −14. How much does it get turned down?
 
@@ -419,7 +419,7 @@ The **audio interface** is the box between microphones and computer. Inside are 
 
 Consumer gear is specified at −10 dBV and professional gear at +4 dBu. The letters differ, so subtracting doesn't work: the real gap is about **11.8 dB**.
 
-**Balanced** cables (XLR, or TRS with two rings on the plug) carry the signal twice with opposite polarity. The receiver flips one copy and adds them, so any hum picked up along the way cancels. Use balanced cables for anything long.
+**Balanced** cables (XLR, or TRS, with two black bands on the plug) carry the signal twice with opposite polarity. The receiver flips one copy and adds them, so any hum picked up along the way cancels. Use balanced cables for anything long.
 
 #### Phantom Power
 
@@ -436,13 +436,12 @@ Condensers need electricity, and the interface sends it, 48 volts, up the same c
 
 ```mermaid
 flowchart LR
-  A["Source plays at real loudness"] --> B["Preamp gain: peaks near -12 dBFS"]
-  B --> C["Clip gain: rough evenness"]
-  C --> D["Plugins: output matches input"]
-  D --> E["Mix bus: peaks near -6 dBFS"]
+  A["Preamp<br/>peaks -12"] --> B["Clip gain<br/>evened out"]
+  B --> C["Plugins<br/>out = in"]
+  C --> D["Mix bus<br/>peaks -6"]
 ```
 
-*Figure 6. Levels to aim for. They're targets with slack, not commandments.*
+*Figure 6. Levels to aim for, in dBFS. They're targets with slack, not commandments.*
 
 1. Ask for the **loudest part** of the song, not a polite "check, one two." People get 6 dB louder when they perform.
 2. Turn up the preamp until peaks land around **−12 dBFS**. Average level will be near −18 to −24. That looks small. It's right.
@@ -950,7 +949,7 @@ For most independent music that lands somewhere between −14 and −9. Podcasts
 > [!NOTE]
 > **Songs quieter than the target** may be raised or may be left alone, depending on the service, the app's settings and how much peak room there is. Some listeners switch normalization off. Another reason not to obsess.
 
-*The "Pro Enough" Guide to Creative AI* has a 20-minute finishing pass if you just need one file at a sensible level.
+*The "Pro Enough" Guide to Creating with AI* has a 20-minute finishing pass if you just need one file at a sensible level.
 
 > **Try It Yourself (15 mins):** (a) Your master is −9.5 LUFS. How far does Spotify's default turn it down? (b) Its true peak is −0.2 dBTP. What would you change, and why? (c) Measure three songs you own with a free loudness meter. How far apart are they?
 
@@ -966,7 +965,7 @@ A sound on your left reaches the left ear first. The gap is the **interaural tim
 
 $$ \text{ITD} = \frac{a}{c}\,(\theta + \sin\theta) $$
 
-At 90° that's 0.66 milliseconds, the largest delay your brain ever has to deal with. At 30° it's 0.26. In good conditions people can detect changes in it far smaller than that.
+At 90° that's 0.66 milliseconds, about the largest delay your brain has to deal with (low notes, which bend around the head, can arrive slightly later still). At 30° it's 0.26. In good conditions people can detect changes in it far smaller than that.
 
 #### Clue 2: Level
 
@@ -1093,7 +1092,7 @@ Apple uses **Spatial Audio** as an umbrella for its *playback* technology: Atmos
 YouTube has accepted Eclipsa uploads since January 2025, Samsung TVs have supported it since their 2025 range, and Google publishes a free, open-source plugin (Apache 2.0) for making it. For independent video creators, it's the cheapest route to immersive sound on a big platform. For music services, Atmos is still what they ask for. There's also **MPEG-H**, used in some broadcasting, and Sony's **360 Reality Audio**, which TIDAL dropped in 2024.
 
 ```mermaid
-flowchart TD
+flowchart LR
   A{"Where will people hear it?"} -->|"Music services"| B["Stereo master first, then Atmos as ADM BWF"]
   A -->|"YouTube"| C["Stereo, plus Eclipsa if it adds something"]
   A -->|"VR or 360 video"| D["Ambisonics, AmbiX order"]
@@ -1234,7 +1233,7 @@ That's a compressor. The expensive ones differ in how they measure level, how re
 
 ### 29. The Static Mix
 
-First, what happens if every fader sits at zero? The mix measures −19.0 LUFS, and folding it to mono drops it 1.2 LU, mainly thanks to that pad. It's not a mix, just everything at once.
+First, what happens if every fader sits at zero? The mix measures −19.0 LUFS, and folding it to mono drops it 1.2 LU, mainly thanks to that pad. It's not a mix, just everything at once. (In the printed results, "peak" is dBFS, "true" is dBTP, "corr" is correlation, and "mono" is the loudness change in LU when folded to mono.)
 
 #### Setting Faders by Meter
 
@@ -1254,8 +1253,8 @@ With ears you'd raise each track until it felt right. Here the script brings eac
 Starting with the lead loudest and working down puts the brief's priorities straight into the numbers. Your targets will vary by genre; a rock mix might put the snare level with the voice.
 
 ```text
-unity (faders at 0)    peak   -4.2  true   -3.4  LUFS  -19.0  crest  17.1  corr +0.57  mono  -1.2 LU
-1 static balance       peak   -1.9  true   -1.2  LUFS  -18.3  crest  18.7  corr +0.90  mono  +0.1 LU
+unity (faders at 0)    peak  -4.2 true  -3.4 LUFS -19.0 crest 17.1 corr +0.57 mono -1.2
+1 static balance       peak  -1.9 true  -1.2 LUFS -18.3 crest 18.7 corr +0.90 mono +0.1
 ```
 
 Correlation went from +0.57 to +0.90, because the problem pad is now much quieter. Mono loss disappeared too. **Balance hid the fault without fixing it.** That's a common trap: the pad will still vanish in mono; you'd just need to be listening for it.
@@ -1283,7 +1282,8 @@ The overheads arrive 2.0 ms late. That puts the first cancellation at $1/(2 \tim
 #### EQ With Reasons
 
 ```python
-t["lead"] = eq(t["lead"], ("hp", 90), ("hp", 90), ("peak", 320, 4, -6), ("highshelf", 9000, .7071, 2))
+t["lead"] = eq(t["lead"], ("hp", 90), ("hp", 90), ("peak", 320, 4, -6),
+               ("highshelf", 9000, .7071, 2))
 t["bass"] = eq(t["bass"], ("hp", 35), ("peak", 60, 1.2, -3), ("peak", 750, 1, 3))
 t["kick"] = eq(t["kick"], ("peak", 60, 1.2, 2), ("peak", 300, 1.2, -3))
 t["pad"] = width(eq(t["pad"], ("hp", 150), ("peak", 270, 0.9, -7)), 0.45)
@@ -1377,8 +1377,8 @@ One move, on the music bus: full level in the intro, **down 1 dB** when the lead
 #### What the Meters Say
 
 ```text
-3 dynamics             peak   -1.6  true   -0.9  LUFS  -17.8  crest  19.0  corr +0.92  mono  +0.1 LU
-4 space + buses        peak   -3.5  true   -2.8  LUFS  -18.9  crest  18.3  corr +0.82  mono  -0.5 LU
+3 dynamics             peak  -1.6 true  -0.9 LUFS -17.8 crest 19.0 corr +0.92 mono +0.1
+4 space + buses        peak  -3.5 true  -2.8 LUFS -18.9 crest 18.3 corr +0.82 mono -0.5
 ```
 
 Correlation fell from +0.92 to +0.82: the mix got **wider**, because the left and right reverbs are unrelated. The mono penalty is half an LU, all of it reverb and width, so the mono version is a touch drier. That's a good trade, and it happens in most mixes.
@@ -1403,8 +1403,8 @@ For a target we choose **−14 LUFS**. For this sparse, late-night piece there's
 Getting from −18.9 to −14 needs around 5 dB of gain, but peaks at −3.5 have less than 3 dB of room. The limiter covers the difference:
 
 ```text
-4 space + buses        peak   -3.5  true   -2.8  LUFS  -18.9  crest  18.3  corr +0.82  mono  -0.5 LU
-5 master               peak   -1.1  true   -1.1  LUFS  -14.0  crest  15.9  corr +0.82  mono  -0.5 LU
+4 space + buses        peak  -3.5 true  -2.8 LUFS -18.9 crest 18.3 corr +0.82 mono -0.5
+5 master               peak  -1.1 true  -1.1 LUFS -14.0 crest 15.9 corr +0.82 mono -0.5
 ```
 
 At most, the limiter took off **3.5 dB**, on the drum hits. Crest factor went from 18.3 to 15.9. Stereo width and mono behavior didn't change. All three requirements check out: −14.0 LUFS, −1.1 dBTP, and nothing disappears in mono.
@@ -1445,8 +1445,9 @@ These are 15 mono **objects**, and the same list feeds three renderers: direct b
 
 ```text
 7.1.4: -18.0 LKFS, true peak -1.2 dBTP
-    L -36  R -37  C -19  LFE silent  Lss -33  Rss -33  Lrs -39  Rrs -37  Ltf -39  Rtf -41  Ltr -32  Rtr -31
-    folded to 2.0      peak   -1.7  true   -0.7  LUFS  -17.8
+    L -36  R -37  C -19  LFE silent  Lss -33  Rss -33
+    Lrs -39  Rrs -37  Ltf -39  Rtf -41  Ltr -32  Rtr -31
+    folded to 2.0      peak  -1.7 true  -0.7 LUFS -17.8
     lead vs. rest, 1-4 kHz, binaural: -6.1 dB
     lead vs. rest, 1-4 kHz, fold-down: -4.1 dB
 ```
@@ -1465,9 +1466,10 @@ Two changes: lead up 2 dB, and kick and bass spread equally across left and righ
 
 ```text
 7.1.4: -18.0 LKFS, true peak -2.5 dBTP
-    L -25  R -26  C -21  LFE silent  Lss -34  Rss -34  Lrs -39  Rrs -38  Ltf -40  Rtf -42  Ltr -32  Rtr -32
-    folded to 2.0      peak   -2.4  true   -1.4  LUFS  -17.8
-    binaural           peak   -4.8  true   -4.5  LUFS  -18.0
+    L -25  R -26  C -21  LFE silent  Lss -34  Rss -34
+    Lrs -39  Rrs -38  Ltf -40  Rtf -42  Ltr -32  Rtr -32
+    folded to 2.0      peak  -2.4 true  -1.4 LUFS -17.8
+    binaural           peak  -4.8 true  -4.5 LUFS -18.0
     lead vs. rest, 1-4 kHz, binaural: -4.1 dB
     lead vs. rest, 1-4 kHz, fold-down: -2.1 dB
 ```
@@ -1639,7 +1641,7 @@ Separating a song doesn't change who owns it.
 - **Pitch and timing tools** have been "AI" longer than the marketing has.
 - **Text-based editing:** delete a word in the transcript and it's cut from the audio. A gift for podcasters. Check every join.
 - **Voice cloning and generation** can patch a word or invent a singer. Only with clear, written permission from the person (Section 39).
-- **Music generators:** *The "Pro Enough" Guide to Creative AI* covers prompts, plans and rights.
+- **Music generators:** *The "Pro Enough" Guide to Creating with AI* covers prompts, plans and rights.
 
 #### Three Questions Before You Use One
 
@@ -1870,11 +1872,15 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 
 ## Appendix B: The "Pro Enough" Glossary
 
-### A
+### 0–9
 - **360 Reality Audio:** Sony's object-based immersive music format.
+
+### A
 - **A cappella:** The voice alone.
 - **AAC (Advanced Audio Coding):** A common lossy format; Apple devices and video use it.
 - **AAX:** Pro Tools' plugin format.
+- **Ableton Live:** A DAW built around loops and performance.
+- **AC-4:** A Dolby codec used to stream Atmos to some devices.
 - **Active monitor:** A speaker with its amplifier inside.
 - **ADM (Audio Definition Model):** A standard way to describe channels, objects and positions inside a file.
 - **ADM BWF:** A Broadcast Wave file carrying audio plus ADM data; the usual Atmos master.
@@ -1886,11 +1892,13 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 - **AmbiX:** The common ambisonic file convention, ordered W, Y, Z, X.
 - **Amplitude:** The size of a vibration.
 - **ASIO:** A low-latency audio driver system for Windows.
-- **Attack:** How quickly a processor reacts.
 - **ATSC A/85:** The US television loudness practice, −24 LKFS.
+- **Attack:** How quickly a processor reacts.
 - **AU (Audio Units):** Apple's plugin format.
+- **Audacity:** A free, open-source audio editor.
 - **Automation:** Recorded moves of faders and knobs over time.
 - **Aux:** A track fed by other tracks; see *Bus*.
+- **AV1:** An open video codec from the group behind IAMF.
 
 ### B
 - **Balanced cable:** One that carries the signal twice, in opposite polarity, so noise cancels.
@@ -1898,6 +1906,8 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 - **Bed:** In Atmos, a fixed group of channels, up to 7.1.2.
 - **Binaural:** Two-channel sound made for headphones, with direction clues included.
 - **Bit depth:** Bits per sample; sets the noise floor.
+- **Bitwig Studio:** A DAW for electronic production.
+- **Bluetooth:** Wireless audio; convenient, delayed and compressed.
 - **Boom:** A microphone on a pole.
 - **Bounce / render / export:** Turning a session into an audio file.
 - **BPM:** Beats per minute.
@@ -1911,37 +1921,42 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 - **Center channel:** The speaker straight ahead.
 - **Clip gain:** The volume of one piece of audio, ahead of all plugins.
 - **Clipping:** Flattened peaks from going over the maximum level.
+- **Codec:** A method for encoding and decoding audio.
 - **Comb filter:** Regular notches caused by a sound mixing with a delayed copy.
 - **Comping:** Building one performance from several takes.
 - **Composition:** The underlying song (melody and words), separate from any recording.
 - **Compressor:** A processor that turns down loud parts automatically.
 - **Condenser microphone:** A sensitive mic using a charged diaphragm; needs power.
 - **Cone of confusion:** Directions that give the same time and level differences between ears.
+- **Converter:** Turns analog into digital, or back.
 - **Convolution:** Applying a recorded or synthetic space to a sound using its impulse response.
 - **Correlation:** Similarity of left and right, from +1 (mono) to −1 (opposite).
 - **Crest factor:** The gap between peak and average level.
 - **Crossfade:** Fading one clip out while another fades in.
+- **Cubase / Nuendo:** Steinberg's DAWs for music / post-production.
 
 ### D
+- **DaVinci Resolve:** Video software with a full audio page, Fairlight.
 - **DAW (Digital Audio Workstation):** Recording, editing and mixing software.
 - **dB (decibel):** A ratio on a logarithmic scale.
+- **dB SPL:** Sound pressure level in air.
 - **dBA:** Sound level weighted to resemble hearing.
 - **dBFS:** Decibels below digital full scale.
-- **dB SPL:** Sound pressure level in air.
 - **dBTP:** True peak in decibels relative to full scale.
 - **dBu / dBV:** Voltage levels relative to 0.775 volts / 1 volt.
-- **DaVinci Resolve:** Video software with a full audio page, Fairlight.
-- **De-esser:** A compressor aimed at "S" sounds.
 - **Decay (RT60):** Time for reverb to fall 60 dB.
+- **De-esser:** A compressor aimed at "S" sounds.
 - **Delay:** An echo effect, or any lateness.
 - **Demucs:** An open-source stem separation tool.
 - **DI (Direct Input):** Recording an instrument's electrical signal without a mic.
+- **Diaphragm:** The moving surface in a microphone.
 - **Direct monitoring:** Hearing the input straight from the interface.
 - **Distributor:** A company that delivers your music to streaming services.
 - **Dither:** Tiny noise that hides rounding errors when reducing bit depth.
 - **Dolby Atmos:** Dolby's object-based immersive format.
 - **Double-ender:** Each remote guest is recorded locally.
 - **Downmix / fold-down:** Reducing many channels to fewer.
+- **Dropout:** A click or gap when the computer misses its deadline.
 - **Ducking:** Turning one sound down whenever another plays.
 - **Dynamic EQ:** EQ that acts only when a band gets too loud.
 - **Dynamic microphone:** A tough mic using a coil and magnet.
@@ -1958,6 +1973,7 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 - **Fader:** A volume control.
 - **Feedback:** A loop: a mic hearing its own speaker, or a delay repeating itself.
 - **Figure-8:** A pickup pattern that hears front and back, not sides.
+- **FL Studio:** A pattern-based DAW.
 - **FLAC:** An open lossless format.
 - **Frequency:** Vibrations per second, in hertz.
 - **FuMa:** An older ambisonic convention, incompatible with AmbiX without conversion.
@@ -1967,6 +1983,7 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 - **Gain:** Amplification, especially at the input.
 - **Gain reduction (GR):** How much a compressor is turning down.
 - **Gain staging:** Keeping sensible levels at each step.
+- **GarageBand:** Apple's free DAW.
 - **Gate:** Turns a signal down when it falls below a threshold.
 - **Glue:** Light bus compression that makes parts move together.
 
@@ -1975,8 +1992,8 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 - **Head tracking:** Adjusting headphone sound as the listener turns.
 - **Headroom:** Space between your level and the maximum.
 - **Hertz (Hz):** Cycles per second.
-- **Hi-Z:** A high-impedance input for guitars and basses.
 - **High-pass filter:** Removes frequencies below a point; also called low-cut.
+- **Hi-Z:** A high-impedance input for guitars and basses.
 - **HRTF (Head-Related Transfer Function):** How your head and ears filter sound from each direction.
 - **Hypercardioid:** A tight pattern with a small rear lobe.
 
@@ -1985,6 +2002,7 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 - **ILD (Interaural Level Difference):** Loudness difference between the ears.
 - **Impulse response:** A recording or calculation of how a space or device responds to a click.
 - **Insert:** A processor directly in a track's path.
+- **Integrated / short-term / momentary:** Loudness over the whole program / 3 seconds / 0.4 seconds.
 - **Interface:** The box connecting mics and speakers to a computer.
 - **ISRC:** An identifying code for one recording.
 - **ISWC:** An identifying code for one composition.
@@ -2002,6 +2020,7 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 - **Limiter:** A compressor that enforces a maximum.
 - **Line level:** The level of keyboards, mixers and other gear.
 - **Linear-phase EQ:** EQ that doesn't shift frequencies in time relative to each other.
+- **Logic Pro:** Apple's professional DAW.
 - **Look-ahead:** Delaying audio so a processor can react before a peak.
 - **Lossless / lossy:** Compression that keeps everything / discards some.
 - **Loudness normalization:** Playing everything at a similar level.
@@ -2035,6 +2054,7 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 ### O
 - **Object:** A sound with position data.
 - **Octave:** A doubling of frequency.
+- **Off-axis:** Away from the direction a microphone faces.
 - **Omni:** Picks up equally from all directions.
 - **Opus:** An efficient open lossy format.
 - **OSHA:** The US workplace safety regulator.
@@ -2055,10 +2075,11 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 - **Plugin:** Add-on software for a DAW.
 - **Polarity:** Which way is "up" in a signal; flipped with the Ø button.
 - **Pop filter:** A screen that stops breath blasts.
-- **Pre-delay:** Time before reverb begins.
-- **Pre-fader / post-fader:** A send taken before / after the volume control.
 - **Preamp:** Raises mic level to a usable one.
 - **Precedence effect (Haas effect):** We locate a sound by its first arrival.
+- **Pre-delay:** Time before reverb begins.
+- **Pre-fader / post-fader:** A send taken before / after the volume control.
+- **Pro Tools:** Avid's DAW, common in studios and film.
 - **Proximity effect:** Bass boost when a directional mic is close.
 - **Pumping:** Audible breathing from a compressor.
 - **Punch-in:** Recording over a short section.
@@ -2070,6 +2091,7 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 
 ### R
 - **Ratio:** How strongly a compressor acts.
+- **REAPER:** A small, flexible, low-cost DAW.
 - **Reference track:** A finished song used for comparison.
 - **Release:** How quickly a processor lets go; also, publishing music.
 - **Renderer:** Software that turns objects and beds into speaker or headphone signals.
@@ -2093,8 +2115,10 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 - **Sound recording:** One captured performance; separate from the composition.
 - **Spatial Audio:** Apple's name for its immersive playback features.
 - **Static mix:** Faders and pan only.
-- **Stems:** Submixes such as drums or vocals.
 - **Stem separation:** Estimating the parts of a finished mix.
+- **Stems:** Submixes such as drums or vocals.
+- **Stereo:** Two channels, left and right.
+- **Studio One:** A DAW for recording and songwriting.
 
 ### T
 - **Take:** One recorded attempt. **Take lanes** stack several.
@@ -2104,8 +2128,8 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 - **Tinnitus:** Ringing in the ears.
 - **Transient:** The short, sharp start of a sound.
 - **Translation:** How well a mix holds up on other systems.
-- **True peak:** The highest point of the reconstructed waveform.
 - **TRS / TS:** Quarter-inch plugs with three / two contacts.
+- **True peak:** The highest point of the reconstructed waveform.
 
 ### U
 - **UPC / EAN:** A release's product code.
@@ -2120,6 +2144,9 @@ That's really the whole craft. Good source, right distance, sane levels, honest 
 
 ### X
 - **XLR:** The three-pin connector on microphones.
+
+### Y
+- **Youlean Loudness Meter:** A free loudness meter plugin.
 
 ## Appendix C: Where to Learn More
 

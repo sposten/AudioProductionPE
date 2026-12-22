@@ -169,7 +169,8 @@ if __name__ == "__main__":
         bed = render_714(objs)
         bed *= lin(-18.0 - lufs(bed, WEIGHTS))
         print(f"--- 7.1.4, {label}: {lufs(bed, WEIGHTS):.1f} LKFS, true peak {true_peak(bed):.1f} dBTP")
-        print("   ", "  ".join(f"{n} {db(dsp.rms(x)):.0f}" if np.any(x) else f"{n} silent" for n, x in zip(BED, bed.T)))
+        levels = [f"{n} {db(dsp.rms(x)):.0f}" if np.any(x) else f"{n} silent" for n, x in zip(BED, bed.T)]
+        print("    " + "  ".join(levels[:6]) + "\n    " + "  ".join(levels[6:]))
         report("    folded to 2.0", fold_to_stereo(bed))
         report("    binaural", finish(sum(binaural(*o) for o in objs.values()), -18.0)[0])
         for kind, fn in (("binaural", lambda o: binaural(*o)), ("fold-down", lambda o: fold_to_stereo(render_714({"o": o})))):
