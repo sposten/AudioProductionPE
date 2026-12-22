@@ -1302,7 +1302,7 @@ Each move has a job:
 
 Measured results: energy below 80 Hz fell by about **20 dB** relative to the voice. The pad's correlation went from −0.56 to +0.17, and its mono loss from 6.5 LU to 2.3. (Completely unrelated left and right would lose 3.0, so that's a normal wide pad.)
 
-One number got *worse*. The lead's loudest ess, compared with the track's overall loudness, rose from −1.0 to **+1.2 dB**, thanks to the "air" shelf. Every treble boost has that price. It's the next section's first customer.
+One number got *worse*. The lead's loudest ess, compared with the track's overall loudness, rose from −1.0 to **+1.2 dB**. Part of that is the "air" shelf, and the larger part is that cutting the ring made everything *except* the esses quieter. Fixing one thing moves the balance of the rest. It's the next section's first customer.
 
 > **Try It Yourself (20 mins):** (a) Overheads arrive 1.5 ms late. Where's the first notch, and how many samples is that at 48 kHz? (b) Remove the shelf from the lead line, rerun, and compare the "ess" value. (c) Why dip the guitars rather than boost the voice at 2.6 kHz?
 
@@ -1415,7 +1415,7 @@ It looks 5 ms *ahead*, finds the gain each upcoming peak needs, takes the lowest
 
 #### If We'd Gone Louder
 
-Changing the target to −9 would ask the limiter for around 5 dB more on every drum hit. On Spotify's default it would then be turned down 5 dB, arriving at the *same* loudness as this version with flatter drums. That's Section 23 in one example.
+We also ran the master at −9 LUFS. The limiter's deepest cut went from 3.5 dB to **9.6**, and the crest factor fell from 15.9 to 10.7. On Spotify's default that version would be turned down 5 dB, arriving at the *same* loudness as this one with flatter drums. That's Section 23 in one example.
 
 #### Listen for Yourself
 
@@ -1756,3 +1756,498 @@ flowchart TD
 That's really the whole craft. Good source, right distance, sane levels, honest balance, a few well-aimed tools, and checks on systems you don't control. You now know what each knob is for and what to measure when you're not sure. You're pro enough. Go press record.
 
 > **Try It Yourself (30 mins):** Open your worst old mix. Walk down Figure 18 without skipping steps and write the *single* cause you end up at. Fix just that and print a new version. (b) A friend's mix sounds good on their speakers, but boomy in every car. Is the problem more likely in the plugins or the room?
+
+## Appendix A: The "Pro Enough" Recording, Mixing & Spatial Audio Cheat Sheet
+
+### Levels to Aim For
+
+| Where | Target |
+|---|---|
+| Recording peaks | About −12 dBFS, on the loudest part |
+| Mix-bus peaks | About −6 dBFS, no clipping |
+| Music master | What suits the genre; often −14 to −9 LUFS; true peak ≤ −1 dBTP |
+| Spotify playback | −14 (Loud −11, Quiet −19) |
+| Podcast | −16 LUFS ±1, ≤ −1 dBTP |
+| Atmos for Apple Music | ≤ −18 LKFS, ≤ −1 dBTP |
+| TV | −23 LUFS (Europe), −24 LKFS (US) |
+
+### Decibel Math
+
+| Situation | Result |
+|---|---|
+| Amplitude × 2 / × 10 | +6 dB / +20 dB |
+| Two unrelated equal sounds | +3 dB |
+| Two identical sounds | +6 dB |
+| Double the distance in open air | −6 dB |
+| Each bit of depth | About 6 dB |
+| +4 dBu versus −10 dBV | 11.8 dB apart |
+
+### Hearing (NIOSH Advice)
+
+| Level | Daily limit |
+|---|---|
+| 85 dBA | 8 hours |
+| 88 | 4 hours |
+| 91 | 2 hours |
+| 94 | 1 hour |
+| 97 | 30 minutes |
+| 100 | 15 minutes |
+
+### Handy Formulas
+
+| Want | Formula | Example |
+|---|---|---|
+| Wavelength | 343 / frequency | 100 Hz: 3.4 m |
+| Lowest room mode | 343 / (2 × distance) | 3 m: 57 Hz |
+| First comb notch | 1 / (2 × delay) | 1 ms: 500 Hz |
+| Delay from distance | distance / 343 | 1 m: 2.9 ms |
+| Beat length | 60,000 / BPM ms | 100: 600 ms |
+| Dotted eighth | 45,000 / BPM ms | 100: 450 ms |
+| Buffer length | samples / rate | 128 at 48k: 2.7 ms |
+| Compressor output | threshold + over / ratio | −24, 14 over, 4:1: −20.5 |
+| File size | rate × bytes × channels × seconds | 48k/24-bit mono: 8.6 MB a minute |
+
+### Session Settings
+
+| Setting | Recording | Mixing |
+|---|---|---|
+| Sample rate / depth | 48 kHz, 24-bit | Same; don't change midway |
+| Buffer | 64–256 | 1,024 |
+| Monitoring | Direct, or low-latency mode | Through the DAW |
+
+### Mic Starting Points
+
+| Source | Mic | Position |
+|---|---|---|
+| Voice | Condenser, or dynamic in a poor room | 15–20 cm (dynamic 5–10), slightly off-axis |
+| Acoustic guitar | Small condenser | 20–30 cm from the 12th fret |
+| Guitar amp | Dynamic | At the grille; center bright, edge dark |
+| Drums, 3 mics | Dynamic on kick and snare, condenser above | Check polarity |
+| Upright piano | Two condensers | Lid open, about 30 cm, low and high |
+| Speech | Dynamic | 8–15 cm |
+
+### Processor Starting Points
+
+| Job | Tool | Setting |
+|---|---|---|
+| Rumble | High-pass | 80–100 Hz (voice) |
+| Boxiness | Bell cut | 250–500 Hz, −3 dB |
+| Words unclear | Dip the *other* tracks | 2–4 kHz, −3 dB, wide |
+| Uneven voice | Clip gain, then compressor | 3:1, 10 ms, 120 ms, 3–6 dB |
+| Sharp esses | De-esser | 5–9 kHz, 3–6 dB |
+| Kick lost in bass | Sidechain | 2–6 dB, fast attack, about 100 ms release |
+| Bass gone on phones | Saturation, or lift 700–1,500 Hz | Level matched |
+| Muddy reverb | EQ on the return | Cut below 200–300 Hz |
+| Glue | Bus compressor | 1.5:1 to 2:1, 30 ms, 1–2 dB |
+
+### Before You Export
+
+| Check | Done? |
+|---|---|
+| Listened start to end, no clicks | |
+| Mono: nothing vital disappears | |
+| Quiet: voice still clear | |
+| Phone, earbuds, car | |
+| Compared with a reference at equal loudness | |
+| LUFS and true peak measured on the *exported file* | |
+| Dither on, only if exporting 16-bit | |
+| Instrumental, a cappella, stems printed | |
+| Names, credits, codes checked | |
+| Folder backed up in three places | |
+
+### Spatial Quick Facts
+
+| Item | Value |
+|---|---|
+| 7.1.4 | 7 at ear level, 1 LFE, 4 overhead |
+| Angles used here | 0, 30, 90, 135 degrees; heights at 45 degrees |
+| Atmos inputs | 128 total: usually a 10-channel bed plus up to 118 objects |
+| Atmos master file | ADM BWF, 24-bit, 48 kHz |
+| Largest time difference between ears | About 0.66 ms (sphere model) |
+| Ambisonic channels, order *n* | (n + 1)², so 4, 9, 16 |
+| AmbiX order | W, Y, Z, X |
+| Always check | Stereo fold-down, binaural, against the stereo master |
+
+## Appendix B: The "Pro Enough" Glossary
+
+### A
+- **360 Reality Audio:** Sony's object-based immersive music format.
+- **A cappella:** The voice alone.
+- **AAC (Advanced Audio Coding):** A common lossy format; Apple devices and video use it.
+- **AAX:** Pro Tools' plugin format.
+- **Active monitor:** A speaker with its amplifier inside.
+- **ADM (Audio Definition Model):** A standard way to describe channels, objects and positions inside a file.
+- **ADM BWF:** A Broadcast Wave file carrying audio plus ADM data; the usual Atmos master.
+- **ADR (Automated Dialogue Replacement):** Re-recording spoken lines after filming.
+- **AIFF:** An uncompressed audio file format from Apple.
+- **ALAC:** Apple's lossless format.
+- **Aliasing:** False tones created when frequencies above half the sample rate aren't filtered out.
+- **Ambisonics:** Storing a whole sound field at one point, independent of speakers.
+- **AmbiX:** The common ambisonic file convention, ordered W, Y, Z, X.
+- **Amplitude:** The size of a vibration.
+- **ASIO:** A low-latency audio driver system for Windows.
+- **Attack:** How quickly a processor reacts.
+- **ATSC A/85:** The US television loudness practice, −24 LKFS.
+- **AU (Audio Units):** Apple's plugin format.
+- **Automation:** Recorded moves of faders and knobs over time.
+- **Aux:** A track fed by other tracks; see *Bus*.
+
+### B
+- **Balanced cable:** One that carries the signal twice, in opposite polarity, so noise cancels.
+- **Bass trap:** A thick absorber for low frequencies, often in corners.
+- **Bed:** In Atmos, a fixed group of channels, up to 7.1.2.
+- **Binaural:** Two-channel sound made for headphones, with direction clues included.
+- **Bit depth:** Bits per sample; sets the noise floor.
+- **Boom:** A microphone on a pole.
+- **Bounce / render / export:** Turning a session into an audio file.
+- **BPM:** Beats per minute.
+- **BS.1770:** The ITU standard that defines loudness and true-peak measurement.
+- **Buffer:** The chunk of samples a computer processes at once.
+- **Bus:** A path that combines several tracks.
+- **BWF (Broadcast Wave Format):** A WAV file with extra production information.
+
+### C
+- **Cardioid:** A heart-shaped pickup pattern that rejects the rear.
+- **Center channel:** The speaker straight ahead.
+- **Clip gain:** The volume of one piece of audio, ahead of all plugins.
+- **Clipping:** Flattened peaks from going over the maximum level.
+- **Comb filter:** Regular notches caused by a sound mixing with a delayed copy.
+- **Comping:** Building one performance from several takes.
+- **Composition:** The underlying song (melody and words), separate from any recording.
+- **Compressor:** A processor that turns down loud parts automatically.
+- **Condenser microphone:** A sensitive mic using a charged diaphragm; needs power.
+- **Cone of confusion:** Directions that give the same time and level differences between ears.
+- **Convolution:** Applying a recorded or synthetic space to a sound using its impulse response.
+- **Correlation:** Similarity of left and right, from +1 (mono) to −1 (opposite).
+- **Crest factor:** The gap between peak and average level.
+- **Crossfade:** Fading one clip out while another fades in.
+
+### D
+- **DAW (Digital Audio Workstation):** Recording, editing and mixing software.
+- **dB (decibel):** A ratio on a logarithmic scale.
+- **dBA:** Sound level weighted to resemble hearing.
+- **dBFS:** Decibels below digital full scale.
+- **dB SPL:** Sound pressure level in air.
+- **dBTP:** True peak in decibels relative to full scale.
+- **dBu / dBV:** Voltage levels relative to 0.775 volts / 1 volt.
+- **DaVinci Resolve:** Video software with a full audio page, Fairlight.
+- **De-esser:** A compressor aimed at "S" sounds.
+- **Decay (RT60):** Time for reverb to fall 60 dB.
+- **Delay:** An echo effect, or any lateness.
+- **Demucs:** An open-source stem separation tool.
+- **DI (Direct Input):** Recording an instrument's electrical signal without a mic.
+- **Direct monitoring:** Hearing the input straight from the interface.
+- **Distributor:** A company that delivers your music to streaming services.
+- **Dither:** Tiny noise that hides rounding errors when reducing bit depth.
+- **Dolby Atmos:** Dolby's object-based immersive format.
+- **Double-ender:** Each remote guest is recorded locally.
+- **Downmix / fold-down:** Reducing many channels to fewer.
+- **Ducking:** Turning one sound down whenever another plays.
+- **Dynamic EQ:** EQ that acts only when a band gets too loud.
+- **Dynamic microphone:** A tough mic using a coil and magnet.
+
+### E
+- **Early reflections:** The first distinct echoes in a room.
+- **EBU R 128:** European broadcast loudness recommendation, −23 LUFS.
+- **Eclipsa Audio:** Google and Samsung's brand for IAMF.
+- **ELVIS Act:** Tennessee's law protecting name, likeness and voice.
+- **EQ (equalizer):** Raises or lowers chosen frequency ranges.
+- **Expander:** A gentle gate.
+
+### F
+- **Fader:** A volume control.
+- **Feedback:** A loop: a mic hearing its own speaker, or a delay repeating itself.
+- **Figure-8:** A pickup pattern that hears front and back, not sides.
+- **FLAC:** An open lossless format.
+- **Frequency:** Vibrations per second, in hertz.
+- **FuMa:** An older ambisonic convention, incompatible with AmbiX without conversion.
+- **Fundamental:** The lowest frequency of a note.
+
+### G
+- **Gain:** Amplification, especially at the input.
+- **Gain reduction (GR):** How much a compressor is turning down.
+- **Gain staging:** Keeping sensible levels at each step.
+- **Gate:** Turns a signal down when it falls below a threshold.
+- **Glue:** Light bus compression that makes parts move together.
+
+### H
+- **Harmonics:** Frequencies above the fundamental that shape tone.
+- **Head tracking:** Adjusting headphone sound as the listener turns.
+- **Headroom:** Space between your level and the maximum.
+- **Hertz (Hz):** Cycles per second.
+- **Hi-Z:** A high-impedance input for guitars and basses.
+- **High-pass filter:** Removes frequencies below a point; also called low-cut.
+- **HRTF (Head-Related Transfer Function):** How your head and ears filter sound from each direction.
+- **Hypercardioid:** A tight pattern with a small rear lobe.
+
+### I
+- **IAMF (Immersive Audio Model and Formats):** An open immersive audio container.
+- **ILD (Interaural Level Difference):** Loudness difference between the ears.
+- **Impulse response:** A recording or calculation of how a space or device responds to a click.
+- **Insert:** A processor directly in a track's path.
+- **Interface:** The box connecting mics and speakers to a computer.
+- **ISRC:** An identifying code for one recording.
+- **ISWC:** An identifying code for one composition.
+- **ITD (Interaural Time Difference):** Arrival-time difference between the ears.
+- **ITU:** The international body that publishes standards such as BS.1770.
+
+### K
+- **Knee:** How gradually a compressor starts working.
+
+### L
+- **Latency:** Delay between input and output.
+- **Lavalier:** A small clip-on microphone.
+- **Level matching:** Making two versions equally loud before comparing.
+- **LFE (Low-Frequency Effects):** The ".1" channel.
+- **Limiter:** A compressor that enforces a maximum.
+- **Line level:** The level of keyboards, mixers and other gear.
+- **Linear-phase EQ:** EQ that doesn't shift frequencies in time relative to each other.
+- **Look-ahead:** Delaying audio so a processor can react before a peak.
+- **Lossless / lossy:** Compression that keeps everything / discards some.
+- **Loudness normalization:** Playing everything at a similar level.
+- **Loudness war:** The race to make records louder by crushing dynamics.
+- **Low-pass filter:** Removes frequencies above a point.
+- **LU (Loudness Unit):** One decibel of loudness difference.
+- **LUFS / LKFS:** Loudness relative to full scale; two names, one unit.
+
+### M
+- **Makeup gain:** Level added after compression.
+- **Masking:** One sound hiding another.
+- **Mastering:** Final adjustment and preparation for release.
+- **Mechanical license:** Permission to reproduce a composition in audio form.
+- **Metadata:** Titles, credits and codes attached to audio.
+- **Mid / side:** Sum and difference of left and right.
+- **MIDI:** Note and control data, not sound.
+- **Mix bus:** Where everything combines.
+- **Monitor:** A studio speaker; also, to listen.
+- **Mono:** One channel.
+- **MP3:** An old and universal lossy format.
+- **MPEG-H:** An immersive audio system used in some broadcasting.
+- **Multiband compressor:** Separate compression per frequency range.
+
+### N
+- **NIOSH:** The US agency that researches workplace safety; recommends 85 dBA over 8 hours.
+- **NO FAKES Act:** A proposed US federal law on digital replicas.
+- **Noise floor:** The level of background noise.
+- **Null:** The direction a microphone hears least.
+- **NumPy:** A Python library for number arrays.
+
+### O
+- **Object:** A sound with position data.
+- **Octave:** A doubling of frequency.
+- **Omni:** Picks up equally from all directions.
+- **Opus:** An efficient open lossy format.
+- **OSHA:** The US workplace safety regulator.
+- **Overdub:** Recording along with existing tracks.
+- **Overheads:** Microphones above a drum kit.
+- **Oversampling:** Processing at a higher rate to avoid aliasing.
+
+### P
+- **Pad:** A soft sustained sound; also, a switch that lowers a mic's level.
+- **Pan:** Position between left and right.
+- **Parallel compression:** Mixing a squashed copy with the original.
+- **Peak:** The highest level.
+- **Personalized Spatial Audio:** Apple's ear-scan profile for headphones.
+- **Phantom power:** 48 volts sent up a mic cable.
+- **Phase:** Timing relationship between waves.
+- **Pinna:** The outer ear.
+- **Plate:** A reverb type once made with a metal sheet.
+- **Plugin:** Add-on software for a DAW.
+- **Polarity:** Which way is "up" in a signal; flipped with the Ø button.
+- **Pop filter:** A screen that stops breath blasts.
+- **Pre-delay:** Time before reverb begins.
+- **Pre-fader / post-fader:** A send taken before / after the volume control.
+- **Preamp:** Raises mic level to a usable one.
+- **Precedence effect (Haas effect):** We locate a sound by its first arrival.
+- **Proximity effect:** Bass boost when a directional mic is close.
+- **Pumping:** Audible breathing from a compressor.
+- **Punch-in:** Recording over a short section.
+- **pyloudnorm:** A Python loudness meter package.
+
+### Q
+- **Q:** The narrowness of an EQ band.
+- **Quantize:** Snap notes to a grid.
+
+### R
+- **Ratio:** How strongly a compressor acts.
+- **Reference track:** A finished song used for comparison.
+- **Release:** How quickly a processor lets go; also, publishing music.
+- **Renderer:** Software that turns objects and beds into speaker or headphone signals.
+- **Reverb:** The dense echo of a space.
+- **Ribbon microphone:** Uses a thin metal strip; smooth and fragile.
+- **Right of publicity:** Legal control over the commercial use of your identity.
+- **RMS:** A type of average level.
+- **Room mode:** A bass resonance set by room size.
+- **Room tone:** Recorded "silence" of a space.
+- **Round trip:** Input-to-output delay.
+
+### S
+- **Sample rate:** Samples per second.
+- **Saturation:** Gentle distortion that adds harmonics.
+- **SciPy:** A Python science library.
+- **Send:** An adjustable copy of a track sent elsewhere.
+- **Shelf:** An EQ shape affecting everything beyond a point.
+- **Sibilance:** Strong "S" and "SH" sounds.
+- **Sidechain:** The signal a processor listens to, which may be another track.
+- **Slapback:** One short echo.
+- **Sound recording:** One captured performance; separate from the composition.
+- **Spatial Audio:** Apple's name for its immersive playback features.
+- **Static mix:** Faders and pan only.
+- **Stems:** Submixes such as drums or vocals.
+- **Stem separation:** Estimating the parts of a finished mix.
+
+### T
+- **Take:** One recorded attempt. **Take lanes** stack several.
+- **Talkback:** The mic an engineer uses to talk to performers.
+- **Threshold:** The level where a processor starts.
+- **Timbre:** Tone color.
+- **Tinnitus:** Ringing in the ears.
+- **Transient:** The short, sharp start of a sound.
+- **Translation:** How well a mix holds up on other systems.
+- **True peak:** The highest point of the reconstructed waveform.
+- **TRS / TS:** Quarter-inch plugs with three / two contacts.
+
+### U
+- **UPC / EAN:** A release's product code.
+- **uv:** A fast tool for running Python with packages.
+
+### V
+- **VST3:** A widely used plugin format.
+
+### W
+- **WAV:** The standard uncompressed audio file.
+- **Wavelength:** The length of one cycle in space.
+
+### X
+- **XLR:** The three-pin connector on microphones.
+
+## Appendix C: Where to Learn More
+
+### Books
+
+- ***Mixing Secrets for the Small Studio*, Mike Senior.** The best next step after this guide: practical, skeptical, made for bedrooms. Look for the newest edition.
+- ***Recording Secrets for the Small Studio*, Mike Senior.** The same spirit applied to microphones.
+- ***The Mixing Engineer's Handbook*, Bobby Owsinski.** Methods and interviews, updated regularly.
+- ***Modern Recording Techniques*, David Miles Huber (with co-authors in recent editions).** A broad textbook used in many courses.
+- ***Mastering Audio*, Bob Katz.** Levels, dynamics and listening, by a mastering engineer who campaigned against the loudness war.
+- ***Master Handbook of Acoustics*, F. Alton Everest and Ken Pohlmann.** Rooms, from first principles to panels.
+- ***Immersive Sound*, edited by Agnieszka Roginska and Paul Geluso.** Binaural, ambisonic and multichannel audio in depth.
+- ***The Science of Sound*, Thomas Rossing and co-authors.** How instruments, ears and rooms work.
+
+### Official Pages (Check These First)
+
+- **ITU-R BS.1770** and **EBU R 128 / Tech 3343:** the loudness recipe, and a readable guide to using it. Free.
+- **Spotify for Artists: Loudness normalization**, **Apple Podcasts: Audio requirements** and the **Apple Video and Audio Asset Guide.**
+- **Dolby Professional and Dolby Learning:** renderer documentation and Atmos courses.
+- **AOMedia's IAMF specification** and Google's **eclipsa-audio-plugin** repository.
+- **NIOSH: Noise and Hearing Loss,** including the free Sound Level Meter app.
+- **US Copyright Office Circulars 56 and 56A:** recordings and compositions, explained by the source.
+- **Reporters Committee for Freedom of the Press: Reporter's Recording Guide,** for consent laws by state.
+- **Your DAW's manual.** Truly. Read the chapters on routing and automation.
+
+### Practice
+
+- **Cambridge Music Technology's "Mixing Secrets" multitrack library** (cambridge-mt.com): hundreds of free sessions to mix, with suggestions for beginners. Read each project's terms.
+- **Sound On Sound:** decades of articles; the *Mix Rescue* and *Inside Track* series are the ones to binge.
+- **Youlean Loudness Meter:** a free LUFS and true-peak meter.
+- **IEM Plug-in Suite** and **SPARTA:** free ambisonics tools from university researchers.
+- **This guide's `code/` folder:** change a number, rerun, see what moves.
+
+### Communities
+
+- **r/audioengineering** and **r/mixingmastering** on Reddit, with regular feedback threads. **Gearspace** for gear debates (bring salt).
+- **The Audio Engineering Society (AES),** including student chapters.
+- **Your nearest venue, church or college radio station.** Someone there needs help with cables, and it's the fastest education available.
+
+### Sibling Pro Enough Guides
+
+- ***The "Pro Enough" Guide to Signal Processing*:** filters, Fourier and sampling, properly.
+- ***The "Pro Enough" Guide to Music Theory & Songwriting*:** what to record.
+- ***The "Pro Enough" Guide to Beginner Piano*** and ***Finger Drumming*:** playing it.
+- ***The "Pro Enough" Guide to Creating with AI*:** generators, stems and rights.
+- ***The "Pro Enough" Guide to Python*:** for bending the code to your will.
+- ***The "Pro Enough" Guide to Starting a Small Business*:** when somebody offers to pay you.
+
+## Appendix D: Answers to the Try It Yourself Exercises
+
+Listening exercises have no answer key, so those parts say what to look for, or are left out.
+
+**§1.** Yours to judge. Typical first notes: "more room" (source and room, or mic distance), "duller" (mic position), "quieter" (master), "voice buried" (mix).
+
+**§2.** (a) $343/200 \approx 1.7$ m. (b) 41, 82, 123 and 164 Hz. None: such a phone starts at the 8th harmonic (328 Hz), so you hear only the upper harmonics and your brain supplies the note.
+
+**§3.** (a) +6 dB, so it doubled. (b) $85 + 10\log_{10}3 \approx 89.8$ dB. (c) 16 dB. (d) 5 dB.
+
+**§4.** (b) 2 hours. (c) 4 hours.
+
+**§5.** (a) The room, almost certainly. (b) Use $343/(2d)$ for length, width and height in meters. (c) Boom and dropout spots are room modes; if your chair is in one, move it before buying anything.
+
+**§6.** No single answer. In most pop the voice is close to snare level or a little above, and on the phone the bass survives only as harmonics.
+
+**§7.** Look inside the project folder for a subfolder of audio files. That's your real recording; the project file only points at it.
+
+**§8.** (a) Close: more bass, less room. Far: thinner and roomier. (b) Cardioid: directly behind the mic. Hypercardioid: about 110° off the front, to the rear side, since it hears a bit straight behind.
+
+**§9.** (b) 30 cm or closer, since the other singer must be at least three times farther away.
+
+**§10.** (a) Commonly 10–20 dB above talking, which is why a quiet mic check misleads. (b) 10 dB.
+
+**§11.** (a) Just under 22,050 Hz. (b) $48{,}000 \times 3 \times 2 \times 240 \approx 69$ MB. (c) There are no steps in the output: the converter rebuilds a smooth curve, and a higher rate only extends the highest frequency.
+
+**§12.** (a) 10.7 ms. (b) Varies. Round trip is always more than two buffers. (c) $6 / 343 \approx 17.5$ ms.
+
+**§13.** If your friend hears fewer edits than you made, good. Edits they do catch are usually mismatched breaths or a change in tone from moving off the mic.
+
+**§14.** (b) Because the time differences between them are part of the sound. Move one and the others combine with it differently, creating comb filtering.
+
+**§15.** (b) 3 dB below full, so the two together have the same power as one side alone.
+
+**§16.** (b) Usually the guitar. The voice carries the words, so let it own the range.
+
+**§17.** (a) 15 dB over; $15/5 = 3$; output −17 dB; GR 12 dB. (b) 1 ms: flatter, duller hit with more room sound. 40 ms: sharper crack. (c) Clip gain first, so the compressor isn't slammed by one note and set for nothing else.
+
+**§18.** (b) Hold and release (longer). Lowering the threshold helps too.
+
+**§19.** (a) $60{,}000/92 \times 0.75 \approx 489$ ms. (b) 50 ms, for most people.
+
+**§20.** (a) $1/(2 \times 0.0005) = 1{,}000$ Hz; about 17 cm. (b) The meter reads −1 and mono is silent. (c) Expect wide synths, reverbs and doubled guitars to drop.
+
+**§21.** (c) Post-fader.
+
+**§22.** (b) 11 dB.
+
+**§23.** (a) 4.5 dB. (b) Lower the limiter ceiling so the true peak is at or below −2 dBTP, which is Spotify's advice for masters louder than −14, since lossy encoding can push peaks up. (c) Older or acoustic recordings are often far quieter than modern pop.
+
+**§24.** (a) With one ear plugged, everything drifts toward the open side; front-back mistakes are common. (b) $0.0875/343 \times (1.047 + 0.866) \approx 0.49$ ms. (c) Height is heard through treble shaped by the outer ear, and a kick has little treble and long waves.
+
+**§25.** (a) 25. (b) 40° to the *right*, so the scene stays still in the world. (c) On speakers, the height, closeness and outside-the-head feeling mostly collapse.
+
+**§26.** (a) 16. (b) Rain: bed. Helicopter: object. Lead vocal: usually an object, though it can live in the bed.
+
+**§27.** (a) At least 2.5 dB. (b) It builds up: both copies are added to the same two channels, so the pad gets louder (up to 6 dB if the copies are identical). (c) If a part has no reason, put it back in front.
+
+**§28.** (a) The snare top, 21.5 dB from peak to LUFS. Snare hits are very short and mostly silence lies between them. (The overheads are close, at 20.3.) (b) 12 dB over, 4 out: −8 dB. (c) No fixed answer.
+
+**§29.** (a) $33 - 25.2 = 7.8$ dB. (b) The lead-versus-rest number falls by 3 dB, from −4.0 to −7.0. (c) Meters usually misjudge sounds with a narrow job: hats, shakers, sub-bass.
+
+**§30.** (a) $1/(2 \times 0.0015) = 333$ Hz; 72 samples. (b) It drops from +1.2 to +0.3 dB. (c) Boosting raises the total and adds harshness. Dipping the masker gives the same clarity for free.
+
+**§31.** (a) The ride corrects slow, large differences invisibly, so the compressor only handles small quick ones. (b) The range rises from 1.6 to about 7.7 LU and the deepest gain reduction from 6.5 to 8.1 dB. (c) The bass would hardly recover before the next kick, so it would sound permanently low, swelling just before each hit.
+
+**§32.** (a) 450 ms. (b) Barely anything: correlation stays at +0.82 and mono change at −0.5, because the reverb is scaled to the same energy, just spread over a longer time. A meter can miss what you'd hear right away. (c) It keeps low end out of the reverb while the dry sound keeps its weight.
+
+**§33.** (a) 5 dB. (b) Crest factor falls from 15.9 to 10.7, and the deepest reduction grows from 3.5 to 9.6 dB. (c) Many people choose the gentler one once volume is equal.
+
+**§34.** (a) Peaks in separate speakers never met until the fold-down added them into two channels. (b) It rises slightly, from +0.79 to about +0.81: closer to the front means more alike at both ears. (c) Personal, and expect your friend to disagree.
+
+**§35.** (a) Anything about a single instrument ("snare too loud") belongs in the mix. (b) Dither is for the final reduction in bit depth; the engineer adds it once, at the end.
+
+**§36.** (a) Usually word endings and trailing-off sentences. (b) No, but nearly: +3.2 dB takes the true peak to −0.8, over the −1 limit. A limiter has to catch the last 0.2 dB.
+
+**§37.** (b) No, same recording. (c) New ISRC, since it's a new recording; same ISWC, since it's the same composition.
+
+**§38.** (b) Apple's rules require multitracks or stems made from them, not a separated or upmixed stereo file. Ask for the session or original stems; if they don't exist, offer a better stereo master instead.
+
+**§39.** (a) Ownership, shares of income and credit, normally. (b) The stricter: get everyone's consent.
+
+**§40.** (b) The room (or the speakers). They can't hear the bass they've added, so check on headphones and against references.
