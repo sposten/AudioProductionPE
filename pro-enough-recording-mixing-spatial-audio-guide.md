@@ -953,3 +953,535 @@ For most independent music that lands somewhere between −14 and −9. Podcasts
 *The "Pro Enough" Guide to Creative AI* has a 20-minute finishing pass if you just need one file at a sensible level.
 
 > **Try It Yourself (15 mins):** (a) Your master is −9.5 LUFS. How far does Spotify's default turn it down? (b) Its true peak is −0.2 dBTP. What would you change, and why? (c) Measure three songs you own with a free loudness meter. How far apart are they?
+
+## Part 4: Spatial Audio
+
+### 24. How Two Ears Find a Sound
+
+Close your eyes and someone jingles keys. You point right at them. You did that with two pressure sensors on the sides of your head. Everything called "spatial audio" is an attempt to feed those two sensors what they expect.
+
+#### Clue 1: Time
+
+A sound on your left reaches the left ear first. The gap is the **interaural time difference (ITD)**. For a head treated as a ball of radius $a$ (8.75 cm is the usual value), with the source at angle $\theta$ to the side:
+
+$$ \text{ITD} = \frac{a}{c}\,(\theta + \sin\theta) $$
+
+At 90° that's 0.66 milliseconds, the largest delay your brain ever has to deal with. At 30° it's 0.26. In good conditions people can detect changes in it far smaller than that.
+
+#### Clue 2: Level
+
+Your head casts a shadow. The far ear hears less treble: the **interaural level difference (ILD)**. Low notes, with waves longer than your head, bend around it and barely differ.
+
+![Left: time difference rising to 0.66 ms at 90 degrees. Right: level difference growing with frequency](figures/itd-ild.svg)
+
+*Figure 13. Both clues for a spherical head, from this guide's own model. Real heads are bumpier.*
+
+As a rule, time does the work below about 1.5 kHz and level above it. The split isn't sharp, but it's a useful picture. It also explains why a subwoofer can sit in a corner: low bass tells you very little about where it is.
+
+#### Clue 3: Shape
+
+Now the catch. A sound at 30° in front and one at 150° behind have *identical* time and level differences. So does a whole cone of positions pointing out from your ear: the **cone of confusion**. What separates front, back, up and down is your **outer ear** (the pinna). Its folds reflect high frequencies and carve notches that move with the direction, mostly above 3 kHz or so. You've spent your life learning your own set.
+
+All three clues together form the **HRTF**, the head-related transfer function: a pair of filters, one per ear, for each direction. It's as individual as a fingerprint, and that's the main reason spatial headphone audio amazes one person and does nothing for another.
+
+#### Clue 4: Moving, and the Room
+
+If you turn your head and the sound swings the opposite way, it was in front. If it swings with you, it was behind. That's why **head tracking** helps so much. And reflections tell you distance: more reverb compared with direct sound means farther off.
+
+One more effect to know: when two copies of a sound arrive within roughly 1 to 30 ms, you hear *one* sound, located at the **first**. That's the **precedence effect** (or Haas effect), and it keeps rooms from sounding like chaos.
+
+> **Try It Yourself (10 mins):** Have a friend shake keys at different spots around you while your eyes are closed. Point each time. Then repeat with one ear plugged, and again while cupping your hands behind both ears. Where do mistakes cluster? (b) Compute the ITD for 60°. (Use radians: 60° is 1.047.) (c) Why is a kick drum a poor choice for a sound that's supposed to fly over the listener's head?
+
+### 25. Binaural and Ambisonics
+
+#### Why Headphones Aren't Tiny Speakers
+
+With speakers, both ears hear both speakers: your left ear gets the right speaker a quarter of a millisecond late and shaded. Headphones remove that. Left stays left, and the band appears in a line *inside your head*. **Binaural** audio puts the missing clues back.
+
+#### Two Ways to Get It
+
+- **Record it.** Put small mics in a dummy head's ears (or, carefully, at your own). Played on headphones, it can be startling. Played on speakers, it's a slightly odd stereo recording.
+- **Render it.** Take a dry mono sound, pick a direction, and filter it with the HRTF pair for that direction. Do it for each sound and add. This is what games, Atmos headphone playback and Part 5 do.
+
+Here's the heart of a renderer, simplified from this guide's `code/spatial.py`. It treats the head as a ball:
+
+```python
+import numpy as np
+
+HEAD, C, SR = 0.0875, 343.0, 48000
+
+def ear_response(angle, f):
+    """Delay and shadow for one ear. angle = radians from that ear's axis."""
+    if angle < np.pi / 2:
+        delay = -HEAD / C * np.cos(angle)            # near side: early
+    else:
+        delay = HEAD / C * (angle - np.pi / 2)       # far side: around the head
+    alpha = 1.05 + 0.95 * np.cos(angle / np.radians(150) * np.pi)
+    beta, s = 2 * C / HEAD, 2j * np.pi * f
+    shadow = (alpha * s + beta) / (s + beta)         # treble up near, down far
+    return shadow * np.exp(-s * (delay + 0.001))
+
+def binaural(x, azimuth):
+    """azimuth: 0 = front, +90 = left."""
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    side = np.sin(np.radians(azimuth))
+    ears = np.arccos(side), np.arccos(-side)
+    return np.stack([np.fft.irfft(np.fft.rfft(x) * ear_response(e, f), len(x))
+                     for e in ears], axis=1)
+```
+
+The delay is Woodworth's classic formula and the shadow filter comes from a 1998 model by Brown and Duda. A ball has no outer ears, so this version **can't** tell front from back, or up from down. The test suite proves it: a sound at 30° and one at 150° come out sample-for-sample the same. Real renderers use measured HRTFs.
+
+#### Making It Less Fake
+
+- **Personal HRTFs.** Apple can build a profile from a phone camera scan of your ears (Personalized Spatial Audio), and Dolby offers headphone personalization for its production tools.
+- **A bit of room.** Early reflections pull the sound out of your head.
+- **Head tracking.** The scene stays put while you turn.
+
+Don't fold a binaural file into a speaker mix, and don't process it twice. Two sets of ears in a row is a mess.
+
+#### Ambisonics: Recording a Sphere
+
+**Ambisonics** stores the sound field at one point, instead of speaker feeds. First-order needs four channels: **W** (all directions) and **X, Y, Z** (front-back, left-right, up-down). Think of an omni mic and three figure-8s in one spot.
+
+$$ W = s,\quad X = s\cos\theta\cos\phi,\quad Y = s\sin\theta\cos\phi,\quad Z = s\sin\phi $$
+
+Here $\theta$ is the angle to the left, $\phi$ the height, and $s$ the sound. The brilliant part: **turning the whole world is a tiny bit of arithmetic** on X and Y, however many sounds are inside. That makes ambisonics ideal for VR and 360° video.
+
+First order is blurry. **Higher orders** add channels and sharpness: second order has 9, third has 16, or $(n+1)^2$ in general. The common file convention is **AmbiX**, with channels ordered W, Y, Z, X. An older one (FuMa) uses a different order and level, and mixing them up is the usual reason "everything's in the wrong place."
+
+> **Try It Yourself (15 mins):** (a) How many channels does fourth-order ambisonics need? (b) A listener wearing head-tracked headphones turns 40° to the left. By how much, and which way, must the renderer turn the sound field? (c) Search for a binaural recording of a barbershop or a forest and listen on headphones, then on speakers. What disappears?
+
+### 26. Beds, Objects, Atmos and Its Rivals
+
+#### Channels, Then Objects
+
+**Channel-based** audio is what you know: stereo is two channels, **5.1** is five plus a low-frequency channel. The mixer decides what each *speaker* plays. If the listener's speakers differ, tough luck.
+
+**Object-based** audio stores a sound plus a note saying *where it should be*. A **renderer** at the listener's end works out how to do that with the speakers (or headphones) present.
+
+The number format reads *ear level . subwoofer . overhead*. So **7.1.4** is seven around you, one LFE and four above.
+
+| | Bed | Object |
+|---|---|---|
+| What it is | A fixed channel layout, up to 7.1.2 in Atmos | Mono audio plus position and size over time |
+| Good for | Room sound, pads, crowd, anything wide | Leads, effects, things that move |
+| Access to the LFE | Yes | No |
+
+The **LFE** channel (the ".1") is an *extra* effects channel, not "the bass." Playback systems already send low notes to the subwoofer. In music, use it sparingly or not at all; headphone and stereo versions may leave it out completely.
+
+#### Dolby Atmos
+
+Atmos is the commercial heavyweight. Dolby's renderer takes up to **128 inputs**: typically a 7.1.2 bed (10 channels) and up to 118 objects. The master is saved as an **ADM BWF**: one large WAV with all the audio plus position data.
+
+You don't need special hardware to start. Logic Pro, Pro Tools Studio and Ultimate, Cubase Pro and Nuendo, and DaVinci Resolve Studio have Atmos rendering built in. For other programs Dolby sells a standalone Renderer (\$299 list when checked). REAPER and Ableton Live don't include Atmos authoring; people route them into a separate renderer.
+
+Listeners get Atmos music on Apple Music, Amazon Music and TIDAL. Spotify doesn't offer it as of December 2026.
+
+#### "Spatial Audio" on Apple Devices
+
+Apple uses **Spatial Audio** as an umbrella for its *playback* technology: Atmos mixes, surround video, and stereo that's been "spatialized." Three consequences for you:
+
+- **Apple uses its own headphone renderer.** In a Dolby workflow you can tag each object **Off, Near, Mid or Far** for headphones. Avid's documentation says iPhones ignore those tags and virtualize a speaker-style render instead; the tags apply on services using Dolby's AC-4 format. So a mix can differ between Apple Music and elsewhere. Logic lets you monitor through either renderer. Check both.
+- **Head tracking is a listener's choice:** Off, Fixed or Head Tracked on recent AirPods.
+- **Wired headphones need a setting.** With Dolby Atmos set to *Automatic*, Apple Music plays it on recognized headphones and built-in speakers; others need *Always On*.
+
+#### Eclipsa Audio and IAMF
+
+**IAMF** (Immersive Audio Model and Formats) is the open alternative, from the Alliance for Open Media, the group behind the AV1 video codec. It's a royalty-free *container* that carries channels or ambisonics compressed with Opus, AAC, FLAC or plain PCM. Version 2.0.0 was published in August 2026. **Eclipsa Audio** is the brand name Google and Samsung put on it.
+
+YouTube has accepted Eclipsa uploads since January 2025, Samsung TVs have supported it since their 2025 range, and Google publishes a free, open-source plugin (Apache 2.0) for making it. For independent video creators, it's the cheapest route to immersive sound on a big platform. For music services, Atmos is still what they ask for. There's also **MPEG-H**, used in some broadcasting, and Sony's **360 Reality Audio**, which TIDAL dropped in 2024.
+
+```mermaid
+flowchart TD
+  A{"Where will people hear it?"} -->|"Music services"| B["Stereo master first, then Atmos as ADM BWF"]
+  A -->|"YouTube"| C["Stereo, plus Eclipsa if it adds something"]
+  A -->|"VR or 360 video"| D["Ambisonics, AmbiX order"]
+  A -->|"Game"| E["Mono sounds, engine places them"]
+  A -->|"Headphones only"| F["Binaural render"]
+```
+
+*Figure 14. Which spatial format? Every branch still needs a good stereo version.*
+
+> [!NOTE]
+> **Is it worth it?** Most listeners will hear your stereo version. Make that great first. Atmos pays off for dense arrangements that need room, ambient and film music, and clients who require it.
+
+> **Try It Yourself (10 mins):** (a) How many speakers are in a 9.1.6 system, counting the subwoofer? (b) Bed or object: a rain ambience, a helicopter passing overhead, a lead vocal? (c) If you subscribe to a service with Atmos, play one song in Atmos and in stereo, matched for loudness by ear. What moved, and did the song get better?
+
+### 27. Speakers, Headphones, ADM and Fold-Down Checks
+
+#### Where the Speakers Go
+
+![7.1.4 layout from above and from the side with labeled angles](figures/layout-714.svg)
+
+*Figure 15. A 7.1.4 layout. Squares are at ear height; circles are overhead.*
+
+| Speaker | Target here | Dolby's home-setup range |
+|---|---|---|
+| Left, right | 30° | 22–30° |
+| Center | 0° | 0° |
+| Side surrounds | 90° | 90–110° |
+| Rear surrounds | 135° | 135–150° |
+| Top front | 45° up | 30–55° up |
+| Top rear | 135° (45° up from behind) | 125–150° |
+
+For plain 5.1, the ITU layout puts the two surrounds at 100–120°. In a studio, keep all speakers at the same distance (or delay the near ones), match their levels, and use one model throughout. Dolby publishes separate, stricter guidelines for professional rooms; read those before you spend.
+
+That's twelve speakers, a multi-output interface and a treated room. **Most independent Atmos music starts on headphones,** then gets checked in a real room before release. Renting an Atmos studio for that check is far cheaper than building one.
+
+#### Mixing in Space Without Making People Sick
+
+1. **Anchor the song.** Lead, kick, snare and bass stay in front. People face the band.
+2. **Be careful with the center channel.** Everything hard-centered means one speaker carries the song. Spreading some into left and right is usual.
+3. **Use space for width, not tricks.** Pads, reverbs, doubles and audience go to the sides and above. One moving object per section is plenty.
+4. **Keep low end low and forward.** It has no direction anyway.
+5. **Mind the tone.** Sounds behind and above lose presence. If a guitar matters, don't put it in the ceiling.
+
+#### Loudness and Delivery
+
+Apple's spec for Atmos music: integrated loudness **no higher than −18 LKFS**, true peak **no higher than −1 dBTP**, 24-bit at 48 kHz (96 is accepted), as one ADM BWF per song, matching the stereo version's length closely (its guide gives a 50 ms tolerance between stereo and immersive sources). There's no bus limiter on an object mix, since objects only combine *after* rendering. Control loudness at the tracks and groups.
+
+And it must be **mixed from multitracks or stems**. Apple's guide rules out upmixing a finished stereo file, or adding reverb to one and calling it spatial.
+
+#### The Fold-Down Test
+
+Most systems will squeeze your 7.1.4 mix into something smaller. A typical stereo **downmix** keeps left and right, and adds the center, surrounds and heights at about −3 dB. So before you deliver, listen to:
+
+- **Stereo fold-down:** balance still right? Peaks still under the ceiling?
+- **5.1 or 7.1:** did overhead parts land somewhere sensible?
+- **Binaural,** in each renderer you care about: lead clear? Reverb too strong?
+- **Against the stereo master,** same loudness: is it recognizably the same song?
+
+Part 5 runs exactly these checks, and one of them fails.
+
+> **Try It Yourself (15 mins):** (a) An Atmos mix measures −15.5 LKFS. How far must it come down for Apple Music? (b) Your overheads hold a pad that folds into left and right at −3 dB, along with the same pad in the side speakers. What happens to it in stereo? (c) Sketch your song from above on paper: mark each part with a shape (■ for fixed, ◆ for moving, ○ for overhead). Is there a reason for each position?
+
+## Part 5: One Song, Nine Tracks: Mixing "Low Tide Signal"
+
+### 28. The Brief and the Raw Tracks
+
+Time to use everything. The job: take nine raw tracks of a short original piece, produce a stereo master, and then a spatial version. Alex wrote it; you're the mixer. The brief is one line: *"Late-night, warm, voice up front, and it has to work on a phone."*
+
+"Low Tide Signal" runs ten bars at 100 BPM, 26 seconds with its tail, in D minor: two bars of guitar and pad, four bars where the drums, bass and lead come in, and four bars of hook.
+
+**Everything is synthetic.** A Python script builds each track from sine waves, noise and filters, so there's nothing to license and the "right answers" are known. The "lead vocal" is a buzzing source pushed through vowel-shaped filters. It's a stand-in with the *problems* of a voice, not a singer. And no one has listened to any of it: this whole part goes by measurements. In your own work, meters come second and ears first.
+
+#### Get It Running
+
+The code is in the guide's repo under `code/`. It needs Python and NumPy, and the easiest way is `uv` (*The "Pro Enough" Guide to Python* explains setup):
+
+```bash
+cd code
+uv run --no-project --with numpy python make_tracks.py    # list the raw tracks
+uv run --no-project --with numpy python mix_stereo.py     # sections 29-33
+uv run --no-project --with numpy python spatial.py        # section 34
+uv run --no-project --with numpy --with scipy --with pyloudnorm python tests.py
+```
+
+Each mixing script takes around a minute, since the filters are plain Python loops written to be read. Here's what arrives:
+
+```text
+kick       mono   peak   -8.0 dBFS    -26.4 LUFS
+snare_top  mono   peak   -9.0 dBFS    -30.5 LUFS
+snare_bot  mono   peak  -12.0 dBFS    -31.6 LUFS
+overheads  stereo peak  -12.0 dBFS    -32.3 LUFS  corr +0.98
+bass       mono   peak  -12.0 dBFS    -24.3 LUFS
+guitar_l   mono   peak  -14.0 dBFS    -29.8 LUFS
+guitar_r   mono   peak  -14.0 dBFS    -29.4 LUFS
+pad        stereo peak  -16.0 dBFS    -25.2 LUFS  corr -0.56
+lead       mono   peak   -8.0 dBFS    -24.8 LUFS
+```
+
+Read it like a detective. Peaks are healthy, nothing clips. But the pad's correlation is **−0.56**, so it'll cancel in mono. The kick peaks 4 dB above the bass and still measures 2 dB quieter: short sounds have high peaks and little loudness.
+
+#### The Known Faults
+
+| Track | What's wrong |
+|---|---|
+| Lead | 45 Hz rumble, 60 Hz hum, a ring at 320 Hz, harsh esses, phrases at very different levels |
+| Snare bottom | Reversed polarity |
+| Overheads | 2.0 ms late, as if 0.7 m farther away |
+| Pad | Heavy around 270 Hz and far too wide |
+| Bass | Long notes sitting on the kick |
+
+#### The Tools
+
+`dsp.py` holds the processors: filters, compressor, gate, de-esser, saturation, limiter, reverb, delay and pan. `meters.py` holds the meters. This is the entire decision-making part of the compressor, following Section 17 exactly:
+
+```python
+def gain_curve(level_db, threshold, ratio, knee=6.0):
+    """Static compressor curve: input level in dB -> gain change in dB (<= 0)."""
+    over = np.asarray(level_db, float) - threshold
+    slope = 1 / ratio - 1
+    soft = slope * (over + knee / 2) ** 2 / (2 * knee) if knee > 0 else 0.0
+    return np.where(over <= -knee / 2, 0.0, np.where(over >= knee / 2, slope * over, soft))
+
+def smooth_gain(target_db, attack_ms, release_ms, sr=SR):
+    """Fall toward more gain reduction at the attack speed, recover at the release speed."""
+    att = float(np.exp(-1 / (attack_ms * 0.001 * sr)))
+    rel = float(np.exp(-1 / (release_ms * 0.001 * sr)))
+    g, out = 0.0, []
+    for t in target_db.tolist():
+        k = att if t < g else rel
+        g = k * g + (1 - k) * t
+        out.append(g)
+    return np.array(out)
+```
+
+That's a compressor. The expensive ones differ in how they measure level, how release adapts, and what flavor of distortion they add. The tests compare the filters with SciPy and the loudness meter with the `pyloudnorm` package; the meter agreed within 0.05 LU on test noise.
+
+> **Try It Yourself (15 mins):** (a) From the table of levels, which track has the largest gap between peak and loudness, and why? (b) Use `gain_curve` or a pencil: threshold −24, ratio 3, no knee, level −12. What's the gain change? (c) If you have a DAW, export the raw tracks with a few lines of Python (`soundfile` writes WAVs) and mix along with the next sections.
+
+### 29. The Static Mix
+
+First, what happens if every fader sits at zero? The mix measures −19.0 LUFS, and folding it to mono drops it 1.2 LU, mainly thanks to that pad. It's not a mix, just everything at once.
+
+#### Setting Faders by Meter
+
+With ears you'd raise each track until it felt right. Here the script brings each track, *on its own*, to a target loudness, a decent method for a first guess in any DAW:
+
+| Track | Target | Pan | Reasoning |
+|---|---|---|---|
+| Lead | −21 LUFS | Center | The brief: voice up front |
+| Kick | −23 | Center | Pulse |
+| Bass | −25 | Center | Under the kick |
+| Snare top | −26 | Center | Backbeat |
+| Guitars | −30 each | 80% left and right | Two different takes, so real width |
+| Overheads | −31 | As recorded | Cymbals and glue |
+| Pad | −33 | As recorded | Felt, not noticed |
+| Snare bottom | −33 | Center | A pinch of rattle |
+
+Starting with the lead loudest and working down puts the brief's priorities straight into the numbers. Your targets will vary by genre; a rock mix might put the snare level with the voice.
+
+```text
+unity (faders at 0)    peak   -4.2  true   -3.4  LUFS  -19.0  crest  17.1  corr +0.57  mono  -1.2 LU
+1 static balance       peak   -1.9  true   -1.2  LUFS  -18.3  crest  18.7  corr +0.90  mono  +0.1 LU
+```
+
+Correlation went from +0.57 to +0.90, because the problem pad is now much quieter. Mono loss disappeared too. **Balance hid the fault without fixing it.** That's a common trap: the pad will still vanish in mono; you'd just need to be listening for it.
+
+Peaks are at −1.9 dBFS, closer to the ceiling than the −6 suggested in Section 10. Inside a floating-point mixer that's harmless, and the master stage will set the final level.
+
+> **Try It Yourself (20 mins):** (a) By how many dB was the pad turned down from its raw −25.2 LUFS? (b) In `mix_stereo.py`, change the lead's target to −24, run it, and see which numbers in the "clean_mix" line at the bottom move. (c) In your own project, set starting faders with a loudness meter, then spend five minutes correcting by ear. Which tracks did the meter get wrong?
+
+### 30. Repairs and EQ
+
+Now fix what's broken, before anything gets louder.
+
+#### Polarity and Time
+
+The bottom snare mic needs one button. We look at the snare's body, 150–250 Hz:
+
+```text
+top alone  -38.4   as recorded  -41.2   polarity flipped  -36.3 dB
+```
+
+Adding the bottom mic *as recorded* made the drum **2.8 dB thinner** than using the top mic alone. Flipped, it's 2.1 dB fuller. That's a 4.9 dB swing in the body of the snare from a button that costs nothing. Always check it.
+
+The overheads arrive 2.0 ms late. That puts the first cancellation at $1/(2 \times 0.002) = 250$ Hz, inside the snare's body. Sliding them earlier by 96 samples (0.002 × 48,000) lines them up. On a real kit you might prefer some of the delay, since it's the sound of a room. Try both.
+
+#### EQ With Reasons
+
+```python
+t["lead"] = eq(t["lead"], ("hp", 90), ("hp", 90), ("peak", 320, 4, -6), ("highshelf", 9000, .7071, 2))
+t["bass"] = eq(t["bass"], ("hp", 35), ("peak", 60, 1.2, -3), ("peak", 750, 1, 3))
+t["kick"] = eq(t["kick"], ("peak", 60, 1.2, 2), ("peak", 300, 1.2, -3))
+t["pad"] = width(eq(t["pad"], ("hp", 150), ("peak", 270, 0.9, -7)), 0.45)
+```
+
+Each move has a job:
+
+- **Lead:** two high-pass filters in a row make a steeper slope for the rumble and hum. A narrow cut handles the ring. A small shelf adds air.
+- **Bass and kick:** a trade. The kick owns 60 Hz, so the bass dips there and gains some 750 Hz, where phones can hear it.
+- **Pad:** lose the mud, and shrink the side signal to 45%.
+- **Guitars** (not shown): high-pass at 140 Hz and a 3 dB dip around 2.6 kHz, giving up the voice's territory.
+
+![Spectrum of the lead before and after: rumble and hum far lower, the peak near 320 Hz reduced](figures/scenario-lead-eq.svg)
+
+*Figure 16. The lead before and after. Above 1 kHz very little changed, which is what a repair should look like.*
+
+Measured results: energy below 80 Hz fell by about **20 dB** relative to the voice. The pad's correlation went from −0.56 to +0.17, and its mono loss from 6.5 LU to 2.3. (Completely unrelated left and right would lose 3.0, so that's a normal wide pad.)
+
+One number got *worse*. The lead's loudest ess, compared with the track's overall loudness, rose from −1.0 to **+1.2 dB**, thanks to the "air" shelf. Every treble boost has that price. It's the next section's first customer.
+
+> **Try It Yourself (20 mins):** (a) Overheads arrive 1.5 ms late. Where's the first notch, and how many samples is that at 48 kHz? (b) Remove the shelf from the lead line, rerun, and compare the "ess" value. (c) Why dip the guitars rather than boost the voice at 2.6 kHz?
+
+### 31. Dynamics: Rides, De-essing, Ducking
+
+The lead's four phrases differ by **12.3 LU** from quietest to loudest. Our singer drifts around the microphone. A compressor told to fix all that would have to work so hard you'd hear it. So: automation first, compression second.
+
+#### The Lead
+
+1. **Ride.** Phrase one up 6 dB, phrase three down 2.5, phrase four up 2.5. In a DAW, that's clip gain, four mouse drags.
+2. **De-ess.** Everything above 5 kHz goes through its own fast 4:1 compressor, 1 ms attack. It takes off up to 12.8 dB, but only during the esses.
+3. **Compress.** 3:1, 8 ms attack, 120 ms release, at most 6.5 dB of gain reduction.
+
+![Loudness of the lead over time: the raw take swings widely, the treated one stays in a band](figures/scenario-lead-level.svg)
+
+*Figure 17. The same lead before and after, matched to the same overall loudness. The quiet first phrase is now as audible as the third.*
+
+```text
+raw      phrase range 11.8 LU   ess  -1.0 dB
+cleaned  phrase range 12.3 LU   ess  +1.2 dB
+leveled  phrase range  1.6 LU   ess  -9.0 dB
+```
+
+A range of 1.6 LU is tight, right for a pop lead over a busy band. For a jazz ballad you'd leave more. The esses dropped about 10 dB. On a real singer, that much could cause a lisp, and only listening would tell you. Try half as much first.
+
+There was a cost here as well: raising phrase one by 6 dB raised its leftover rumble and hiss with it. That's why we cleaned first.
+
+#### Bass and Kick
+
+The bass gets ordinary 4:1 compression with a 20 ms attack, then a sidechain: a 2:1 compressor listening to the *kick*.
+
+```python
+t["bass"], gains["bass"] = compress(t["bass"], -20, 4, attack=20, release=150)
+t["bass"], gains["duck"] = compress(t["bass"], -30, 2, attack=2, release=90, key=t["kick"])
+t["bass"] = saturate(t["bass"], 6)
+```
+
+At the first 100 ms of each kick we compare the two instruments. In the static mix, the kick was 7.1 dB above the bass. After the EQ trade and ducking, it's **12.6 dB**. The kick got clearer without its fader moving. Then a little saturation adds harmonics for the phone.
+
+#### Snare
+
+Both mics get a gate that turns down 15 dB between hits, quieting hi-hat leakage without going silent.
+
+#### Is the Voice Clearer?
+
+A handy number for "voice up front" is the lead's level against *everything else combined* between 1 and 4 kHz, where words live. After EQ it was −4.0 dB; after dynamics it's **−2.2**. Same loudness target, clearer voice. (Commercial mixes vary widely. Use it to compare your own versions, not as a goal.)
+
+> **Try It Yourself (20 mins):** (a) Why ride *before* compressing? (b) In `mix_stereo.py`, set the ride's numbers to zero and rerun. What happens to the phrase range and the compressor's biggest gain reduction? (c) What would you hear if the ducking release were 600 ms, with kicks 900 ms apart?
+
+### 32. Space, Buses and Glue
+
+So far the piece is nine dry tracks. Now it gets a place to live.
+
+#### Two Rooms and an Echo
+
+| Return | Settings | Fed by |
+|---|---|---|
+| Room | 0.5 s, 5 ms pre-delay | Snare, overheads, guitars, a little lead |
+| Plate | 1.6 s, 45 ms pre-delay | Lead, snare, pad |
+| Echo | Dotted eighth (450 ms), darker each repeat, panned 35% right | Lead |
+
+The reverbs are convolutions with synthetic impulse responses: filtered noise that fades by 60 dB in the stated time. (The test suite measures a "1.0 s" one at 1.006 s.) Sends are high-passed at 200 Hz, so the low end stays dry. Kick and bass get no reverb on purpose.
+
+#### The Routing
+
+It's Figure 11: a drum bus with 2:1 compression and a 25 ms attack, a music bus for guitars and pad, effects returns, then the mix bus. The mix bus has a 1.5:1 "glue" compressor that reaches at most 2.5 dB.
+
+#### Automation
+
+One move, on the music bus: full level in the intro, **down 1 dB** when the lead enters, **up 1 dB** in the hook. A two-decibel difference between verse and hook doesn't sound like much on paper. It's the sort of shift listeners feel as "the chorus lifted" and never notice as a fader.
+
+#### What the Meters Say
+
+```text
+3 dynamics             peak   -1.6  true   -0.9  LUFS  -17.8  crest  19.0  corr +0.92  mono  +0.1 LU
+4 space + buses        peak   -3.5  true   -2.8  LUFS  -18.9  crest  18.3  corr +0.82  mono  -0.5 LU
+```
+
+Correlation fell from +0.92 to +0.82: the mix got **wider**, because the left and right reverbs are unrelated. The mono penalty is half an LU, all of it reverb and width, so the mono version is a touch drier. That's a good trade, and it happens in most mixes.
+
+> [!TIP]
+> **Two spaces, three jobs.** The short room makes the drums and guitars one band. The long plate puts the voice on a stage. The echo fills gaps between lines. If you add a fourth, have a sentence ready for why.
+
+> **Try It Yourself (20 mins):** (a) At 100 BPM, how long is a dotted eighth? Check it against the table. (b) Change the plate's decay to 3.5 seconds and rerun. What happens to correlation and mono change? (c) Why high-pass the reverb *send* rather than the track?
+
+### 33. The Stereo Master
+
+The mix is at −18.9 LUFS with peaks at −3.5 dBFS and a true peak of −2.8 dBTP. Before we decide how loud to go, look at the crest factor: 18 dB is very spiky. The drums stick far out above everything else.
+
+#### The Chain
+
+1. **High-pass at 28 Hz.** Removes energy no speaker here can use.
+2. **High shelf, +1.5 dB at 8 kHz.** A mild brightening. In real mastering, this decision comes from references.
+3. **Gain into a limiter.** Ceiling −1 dBTP, 5 ms look-ahead.
+
+For a target we choose **−14 LUFS**. For this sparse, late-night piece there's no reason to crush it, and at −14 the loudness services will barely touch it.
+
+Getting from −18.9 to −14 needs around 5 dB of gain, but peaks at −3.5 have less than 3 dB of room. The limiter covers the difference:
+
+```text
+4 space + buses        peak   -3.5  true   -2.8  LUFS  -18.9  crest  18.3  corr +0.82  mono  -0.5 LU
+5 master               peak   -1.1  true   -1.1  LUFS  -14.0  crest  15.9  corr +0.82  mono  -0.5 LU
+```
+
+At most, the limiter took off **3.5 dB**, on the drum hits. Crest factor went from 18.3 to 15.9. Stereo width and mono behavior didn't change. All three requirements check out: −14.0 LUFS, −1.1 dBTP, and nothing disappears in mono.
+
+#### How the Limiter Avoids Clicks
+
+It looks 5 ms *ahead*, finds the gain each upcoming peak needs, takes the lowest value in that window, and then smooths it so the volume glides down before the hit. It reads *true* peaks, from a 4-times oversampled copy. The tests push noise into it 18 dB hot and check that the result stays under −1 dBTP.
+
+#### If We'd Gone Louder
+
+Changing the target to −9 would ask the limiter for around 5 dB more on every drum hit. On Spotify's default it would then be turned down 5 dB, arriving at the *same* loudness as this version with flatter drums. That's Section 23 in one example.
+
+#### Listen for Yourself
+
+The repo's `audio/` folder holds three short files, 16-bit with dither: the static balance, this master, and the headphone version from the next section. The first and third are at −18 LUFS and the master is at −14, so **turn the master down 4 dB** before comparing. Your ears are the test this guide couldn't run. If you disagree with a decision, change the number and rerun it.
+
+> **Try It Yourself (20 mins):** (a) How much would Spotify's Quiet setting (−19 LUFS) turn this master down? (b) Run `master(mix, target=-9)` and compare the crest factor and the limiter's deepest reduction. (c) Take a finished mix of your own, make masters at −14 and −9, turn the second down 5 dB, and choose blind.
+
+### 34. Going Spatial: Binaural and 7.1.4
+
+The stereo version is finished, so it's the reference for everything that follows. For the spatial mix we go back to the **processed tracks**, not the stereo file, and give each one a position.
+
+#### A Seating Plan
+
+| Sound | Direction | Height | Why |
+|---|---|---|---|
+| Lead, kick, snare, bass | Front | Ear level | Anchor |
+| Overheads | 35° left and right | 20° | Cymbals slightly above |
+| Guitars | 70° left and right | Ear level | Wrap the listener |
+| Pad | 110° left and right | 30° | Around and above |
+| Room | 135° | 20° | The space behind you |
+| Plate | 135° | 45° | Tail floats up and back |
+| Echo | 150° to the right | Ear level | Answers from behind |
+
+These are 15 mono **objects**, and the same list feeds three renderers: direct binaural, first-order ambisonics to binaural, and a 7.1.4 panner. That's the object idea in miniature: *mix once, render to fit.*
+
+#### First Pass
+
+```text
+7.1.4: -18.0 LKFS, true peak -1.2 dBTP
+    L -36  R -37  C -19  LFE silent  Lss -33  Rss -33  Lrs -39  Rrs -37  Ltf -39  Rtf -41  Ltr -32  Rtr -31
+    folded to 2.0      peak   -1.7  true   -0.7  LUFS  -17.8
+    lead vs. rest, 1-4 kHz, binaural: -6.1 dB
+    lead vs. rest, 1-4 kHz, fold-down: -4.1 dB
+```
+
+The speaker line shows average level per channel. The checks found three problems:
+
+1. **The center speaker does nearly all the work,** 12 dB above anything else and 17 above left and right. On real speakers, that's a mono song with decoration.
+2. **The stereo fold-down fails.** Its true peak is −0.7 dBTP, over our −1 ceiling, though the 7.1.4 version itself passed at −1.2. Channels that behaved separately added up.
+3. **The voice sinks on headphones.** Against everything else, it's 2 dB weaker in binaural than in the fold-down. Sounds at the sides reach the near ear with *extra* treble from this head model, while the front gets none.
+
+None of these shows up on a single loudness meter reading −18.0.
+
+#### Second Pass
+
+Two changes: lead up 2 dB, and kick and bass spread equally across left and right instead of sitting in the center.
+
+```text
+7.1.4: -18.0 LKFS, true peak -2.5 dBTP
+    L -25  R -26  C -21  LFE silent  Lss -34  Rss -34  Lrs -39  Rrs -38  Ltf -40  Rtf -42  Ltr -32  Rtr -32
+    folded to 2.0      peak   -2.4  true   -1.4  LUFS  -17.8
+    binaural           peak   -4.8  true   -4.5  LUFS  -18.0
+    lead vs. rest, 1-4 kHz, binaural: -4.1 dB
+    lead vs. rest, 1-4 kHz, fold-down: -2.1 dB
+```
+
+The front is now shared by three speakers, the fold-down passes at −1.4 dBTP, and the headphone voice is where the stereo-style version used to be. The fix wasn't a limiter. It was *placement*.
+
+#### What This Version Can't Do
+
+- **It has no height and no front-back cue on headphones.** Our ball-shaped head has no ears. The plate at 135° and one at 45° would be identical. Real renderers do better with measured HRTFs, and vary by listener.
+- **It isn't a Dolby Atmos file.** It uses similar ideas (objects, a bed layout, −18 LKFS), but making a deliverable ADM BWF takes an Atmos-capable program.
+- **No head tracking.** The ambisonic path makes it possible: `rotate(field, -yaw)` before rendering turns the world the other way. The test confirms that rotating a sound encoded at 20° by 30° equals encoding it at 50°.
+
+#### The Same Job in a DAW
+
+In Logic, Pro Tools Studio or Cubase Pro: duplicate the finished stereo session, switch the project to Atmos, send drums, bass and pads to the bed or to objects, make the lead an object, delete the mix-bus limiter, place things, then monitor binaural, 7.1.4 (if you can) and 2.0, and watch the loudness meter for −18. Export the ADM BWF and test the actual encoded file on a phone.
+
+> **Try It Yourself (30 mins):** (a) Explain in one sentence how the 7.1.4 mix can pass a true-peak check while its stereo fold-down fails. (b) In `objects_from`, move the guitars from 70° to 30° and rerun. What happens to the binaural correlation? (c) Listen to the binaural file on headphones, then the stereo master turned down 4 dB. Write one thing that's better and one that's worse. Then swap headphones with a friend and compare notes.

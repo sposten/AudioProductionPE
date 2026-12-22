@@ -135,6 +135,17 @@ def objects_from(space):
     }
 
 
+def revise(objects):
+    """Second pass, after measuring the first: lead up 2 dB, kick and bass spread over L and R."""
+    new = dict(objects)
+    x, az, el = new["lead"]
+    new["lead"] = (x * lin(2), az, el)
+    for name in ("kick", "bass"):
+        x, _, _ = new.pop(name)
+        new[name + "_l"], new[name + "_r"] = (x * lin(-3), 30, 0), (x * lin(-3), -30, 0)
+    return new
+
+
 def finish(x, target, ceiling=-1.0):
     gain = target - lufs(x)
     y, g = limit(x * lin(gain), ceiling)
@@ -152,20 +163,18 @@ if __name__ == "__main__":
     direct = sum(binaural(*o) for o in objects.values())
     out, g = finish(direct, -18.0)
     report("binaural, objects", out)
-    print(f"    limiter {g:.1f} dB")
     field = sum(encode(*o) for o in objects.values())
     report("binaural, 1st-order", finish(ambi_to_binaural(field), -18.0)[0])
-    bed = render_714(objects)
-    bed *= lin(-18.0 - lufs(bed, WEIGHTS))
-    print(f"7.1.4 bed: {lufs(bed, WEIGHTS):.1f} LKFS, true peak {true_peak(bed):.1f} dBTP")
-    for name, x in zip(BED, bed.T):
-        print(f"   {name:<4} {db(dsp.rms(x)):7.1f} dBFS RMS" if np.any(x) else f"   {name:<4} silent")
-    report("7.1.4 folded to 2.0", fold_to_stereo(bed))
-    print("--- lead vs. rest, 1-4 kHz")
-    names = [n for n in objects if n != "lead"]
-    for label, fn in (("binaural", lambda o: binaural(*o)), ("fold-down", lambda o: fold_to_stereo(render_714({"o": o})))):
-        rest = sum(fn(objects[n]) for n in names)
-        print(f"{label:<10} {band_db(fn(objects['lead']), 1000, 4000) - band_db(rest, 1000, 4000):+.1f} dB")
+    for label, objs in (("first pass", objects), ("second pass", revise(objects))):
+        bed = render_714(objs)
+        bed *= lin(-18.0 - lufs(bed, WEIGHTS))
+        print(f"--- 7.1.4, {label}: {lufs(bed, WEIGHTS):.1f} LKFS, true peak {true_peak(bed):.1f} dBTP")
+        print("   ", "  ".join(f"{n} {db(dsp.rms(x)):.0f}" if np.any(x) else f"{n} silent" for n, x in zip(BED, bed.T)))
+        report("    folded to 2.0", fold_to_stereo(bed))
+        report("    binaural", finish(sum(binaural(*o) for o in objs.values()), -18.0)[0])
+        for kind, fn in (("binaural", lambda o: binaural(*o)), ("fold-down", lambda o: fold_to_stereo(render_714({"o": o})))):
+            rest = sum(fn(o) for n, o in objs.items() if n != "lead")
+            print(f"    lead vs. rest, 1-4 kHz, {kind}: {band_db(fn(objs['lead']), 1000, 4000) - band_db(rest, 1000, 4000):+.1f} dB")
     st = s["mix"]
     print(f"--- interaural correlation: stereo mix {correlation(st):+.2f}, binaural {correlation(out):+.2f}")
     print("--- model cues:", {az: (round(itd_ms(az), 2), round(float(db(head(az, 0, np.array([4000.0]))[0][0]) - db(head(az, 0, np.array([4000.0]))[1][0])), 1)) for az in (0, 15, 30, 60, 90)})
