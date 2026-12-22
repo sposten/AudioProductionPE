@@ -139,7 +139,7 @@ A singer produces 94 dB SPL at the microphone, which is a firm voice up close. A
 
 $$ 20\log_{10}\!\left(\frac{0.00185}{0.775}\right) \approx -52\ \text{dBu} $$
 
-Suppose your interface's fully open input clips at +4 dBu equivalent after its preamp (every model differs; it's in the manual) and you want peaks 12 dB below that, at −8 dBu. The preamp must add $-8 - (-52) = 44$ dB of **gain**. If the singer leans in and gets 6 dB louder, the file peaks at −6 dBFS instead of −12, and nothing breaks. That's headroom, and it's why you leave it.
+Suppose your interface's converter reaches 0 dBFS when the preamp feeds it +4 dBu (every model differs; it's in the manual), and you want peaks 12 dB below that, at −8 dBu. The preamp must add $-8 - (-52) = 44$ dB of **gain**. If the singer leans in and gets 6 dB louder, the file peaks at −6 dBFS instead of −12, and nothing breaks. That's headroom, and it's why you leave it.
 
 #### Adding Sounds
 
@@ -269,3 +269,321 @@ Never mix over **Bluetooth**. The codec changes the sound a little; the delay (w
 > **Spend in this order:** a treated corner of a room, decent closed headphones, one good-enough microphone, an interface, then monitors. A \$2,000 monitor in a bare square room is a very expensive way to hear the room.
 
 > **Try It Yourself (20 mins):** Choose three commercial songs near the style you want to make. Listen on your main setup and on a phone speaker. For each, write down how loud the vocal is compared with the snare, and how much bass survives on the phone. These are now your **reference tracks**; put copies in a folder. You'll use them in Section 22.
+
+## Part 2: Getting It Recorded
+
+### 7. Pick a DAW and a Starter Kit
+
+A **DAW** (digital audio workstation) is the program where you record, edit and mix. Every serious one can make a professional record. The differences are workflow, price and what your friends use, so the best DAW is the one you'll open tomorrow.
+
+| DAW (December 2026) | Runs on | License and rough price | Best at |
+|---|---|---|---|
+| **REAPER** 7.86 | Windows, Mac, Linux | \$60 discounted (personal use, or a business grossing up to \$20,000 a year); \$225 commercial. A license covers versions through 8.99 | Recording and mixing anything; small, fast, endlessly configurable |
+| **GarageBand** 10.4 (Mac) | Mac, iPhone, iPad | Free | First projects; sessions open in Logic later |
+| **Logic Pro** 13 | Mac, iPad (separate app) | \$199.99 once on the Mac, or by Apple Creator Studio subscription (\$12.99 a month) | Songwriting plus mixing, big instrument library, Atmos built in |
+| **Ableton Live** 12 | Windows, Mac | List \$99 Intro, \$349 Standard, \$749 Suite. Live 13 is announced for early 2027 | Beats, loops, performing |
+| **Pro Tools** 2026 | Windows, Mac | Free Intro tier with tight track limits; paid tiers by subscription (Artist is about \$99 a year) | Studio sessions, film and TV post |
+| **Audacity** 4.0 | Windows, Mac, Linux | Free, open source | Trimming, cleaning, single-voice recording |
+
+Check current pricing before buying; sales are constant. Two cautions. Audacity 4 arrived in September 2026 as a rebuild, and its first releases shipped without some 3.x features, including the mixer view and MIDI tracks, so look at its release notes if you rely on those. And Pro Tools Intro's limits are fine for learning, not for a band.
+
+Not sure? **Mac: GarageBand. Anything else: REAPER.** Stay for ten projects before you shop again. Cubase, Studio One, FL Studio, Bitwig and DaVinci Resolve's Fairlight page are all respectable too.
+
+#### Words Every DAW Shares
+
+- **Track:** one lane of audio or notes. **Clip / region / item:** a block of recording on it.
+- **Session / project:** the file that remembers everything. It *points to* the audio files, so move the whole folder, never just the file.
+- **Plugin:** an add-on processor or instrument (**VST3**, **AU** on Mac, **AAX** for Pro Tools).
+- **Bounce / render / export:** turn the session into a finished file.
+- **Bus / aux / group:** a track that other tracks feed (Section 21).
+
+#### The Starter Kit
+
+A computer you already own; a two-input audio interface; one microphone, stand and pop filter; an XLR cable; closed wired headphones. Bought carefully, that's a few hundred dollars, and less used. Skip for now: channel strips, tube preamps, plugin bundles, "vocal booth" foam. Your DAW's built-in EQ, compressor and reverb are good enough for every exercise here.
+
+> [!IMPORTANT]
+> **Back up like you mean it.** Three copies, two kinds of storage, one somewhere else. A performance can't be re-downloaded. End every session by copying the project folder.
+
+> **Try It Yourself (20 mins):** Install a DAW. Make a project named `2026-12-test`, set it to 48 kHz and 24-bit, record 20 seconds of anything, cut the silence off both ends, and export a WAV. Then find the project folder on disk and locate the raw recording inside it. You've now used the whole chain once.
+
+### 8. Microphones: Types and Patterns
+
+A microphone turns pressure into voltage. Two facts decide most choices: *how* it does that (type) and *where it listens* (pattern).
+
+#### Three Types
+
+| Type | How it works | Character | Watch out |
+|---|---|---|---|
+| **Dynamic** | A coil on a diaphragm moves in a magnet | Tough, handles loud sources, less detail up top | Quiet output, so it needs plenty of gain |
+| **Condenser** | A charged diaphragm forms a capacitor | Sensitive, detailed, extended treble | Needs phantom power; hears your fridge too |
+| **Ribbon** | A thin metal strip in a magnet | Smooth top end, usually figure-8 | Fragile; read the phantom power note in Section 10 |
+
+The internet says "condensers for vocals." In an untreated bedroom, a dynamic mic a few centimeters from the mouth often gives a drier take, because closeness makes the voice loud relative to the room. **The room picks the mic as often as the source does.**
+
+A **USB microphone** is a mic plus interface in one. It's a fine choice for one person talking. It's a dead end for two mics, because most computers dislike juggling two separate USB clocks.
+
+#### Four Patterns
+
+![Four polar plots: omni, cardioid, hypercardioid and figure-8, with rear lobes dashed](figures/polar-patterns.svg)
+
+*Figure 4. Textbook pickup patterns, front at the top; rings are 10 dB apart. Dashed lobes pick up with reversed polarity.*
+
+- **Omni** hears all directions equally. Natural tone, no proximity effect, lots of room.
+- **Cardioid** rejects the rear. The default.
+- **Hypercardioid** is tighter at the front but hears a little from directly behind. Its deaf spots are about 110° off the front, so stage wedges go to the side, not behind.
+- **Figure-8** hears front and back and is deaf at the sides: ideal for two singers facing each other, or for putting a guitar in the null while recording a voice.
+
+Real microphones follow these shapes in the mids and drift at the extremes. The most useful move is to **aim the null**, not the front: point the dead spot at whatever you don't want.
+
+#### Proximity Effect
+
+Directional mics boost bass as you get closer. At 5 cm the boost is large; at 30 cm it's modest. Radio voices exploit it. Uncontrolled, it means the tone changes every time the singer sways. Omnis don't do it.
+
+```mermaid
+flowchart TD
+  A{"Is the room treated or dead?"} -->|"No"| B["Dynamic cardioid, close"]
+  A -->|"Yes"| C{"Is the source very loud?"}
+  C -->|"Yes"| D["Dynamic, or a condenser with a pad"]
+  C -->|"No"| E{"Want detail or smoothness?"}
+  E -->|"Detail"| F["Condenser"]
+  E -->|"Smoothness"| G["Ribbon"]
+```
+
+*Figure 5. A first guess at a microphone. Your ears outrank the chart.*
+
+> **Try It Yourself (15 mins):** With any mic (a phone will do), record one sentence at 5 cm, 20 cm and 1 m, then adjust playback so all three are equally loud. Write down how the bass and the room sound change. (b) A singer with a loud guitar amp behind them has a cardioid mic. Where should the amp be relative to the mic, and where if the mic is hypercardioid?
+
+### 9. Mic Placement: Voice, Guitar, Drums, Piano
+
+Moving a microphone 5 cm changes more than any EQ. The trick is to do it *on purpose*: one person moves the mic while another listens on headphones, or record short tests and label them out loud ("thirty centimeters, pointing at the twelfth fret").
+
+#### Voice
+
+- Start **15–20 cm** away with a **pop filter** about halfway between.
+- Turn the mic **slightly off-axis** (aimed at the corner of the mouth). "P" and "S" blasts fly straight past.
+- In a bad room come closer, 5–10 cm, and use a high-pass filter for the added bass.
+- Set the lyrics so the singer isn't looking down, which squeezes the throat and changes the tone.
+- The headphone mix is part of the microphone technique. A singer who can't hear pitch goes sharp or flat; one who hears too much of themselves holds back.
+
+#### Acoustic Guitar
+
+- Small condenser, **20–30 cm** from where the neck meets the body (around the 12th fret), aimed slightly toward the sound hole.
+- **Not straight at the hole.** That's where the boom comes from.
+- For stereo, record the part twice and pan the takes apart. Two *performances* sound wide and survive mono better than two mics on one.
+
+#### Electric Guitar
+
+- Dynamic mic almost touching the amp's grille. The **center of the cone** is brightest; sliding toward the edge gets darker. That one axis is most of the art.
+- Use less distortion than feels right in the room.
+- No amp? Plug straight in (use the **Hi-Z / instrument** input) and use an amp simulator. Record the clean signal so you can change your mind.
+
+#### Drums
+
+Fewer mics, better placed, beats a microphone on every shell.
+
+| Mics you have | Put them here |
+|---|---|
+| 1 | In front of the kit at chest height, 1–1.5 m out; move until balanced |
+| 2 | Kick, plus one overhead above the snare side |
+| 3 | Kick, snare, one overhead |
+| 4 | Kick, snare, two overheads |
+
+Measure from the snare's center to *each* overhead with a string and make the distances **equal**, so the snare arrives at both at once and stays centered. Tune the drums and stop the rattles first. No kit or neighbors? Programmed drums are normal; *The "Pro Enough" Guide to Finger Drumming* covers playing them by hand.
+
+#### Piano
+
+- **Upright:** open the top lid, or remove the lower front panel, and place two mics about 30 cm away, one toward the low strings, one toward the high.
+- **Grand:** lid up, two mics 30–40 cm above the strings near the hammers, 30 cm or more apart. Move back for a classical picture.
+- Listen for pedal thumps and a squeaky bench before the good take, not after.
+
+#### The 3:1 Rule
+
+With several mics on several sources, keep each mic at least **three times** farther from the *other* source than from its own. The leak then arrives about 9.5 dB quieter, so the interference is mild. It's a guide for separate sources, not for two mics on one.
+
+> [!TIP]
+> **Record ten seconds, then listen in the DAW, not in the room.** What you hear standing next to the drummer isn't what the microphone heard.
+
+> **Try It Yourself (25 mins):** Choose one source: your voice, a guitar, a kitchen pot. Record five 10-second tests, changing *one* thing each time (distance, angle, height, room position). Match their loudness, listen without looking at the names, and pick a winner. (b) Two singers stand 90 cm apart, each with their own mic. By the 3:1 rule, how close should each mic be?
+
+### 10. Interfaces, Phantom Power and Gain Staging
+
+The **audio interface** is the box between microphones and computer. Inside are **preamps** (which raise tiny mic voltages), **converters** (analog to digital and back) and a headphone amp. Modern budget converters are excellent. Pay for enough inputs, solid drivers and a preamp with enough gain for your mic.
+
+#### Which Hole?
+
+| Signal | Typical level | Connector and setting |
+|---|---|---|
+| Microphone | −60 to −30 dBu | XLR, mic input |
+| Electric guitar or bass | Medium, needs very high input impedance | 1/4-inch, **Hi-Z / Inst** on |
+| Keyboard, synth, mixer | About −10 dBV to +4 dBu | 1/4-inch, **Line** |
+
+Consumer gear is specified at −10 dBV and professional gear at +4 dBu. The letters differ, so subtracting doesn't work: the real gap is about **11.8 dB**.
+
+**Balanced** cables (XLR, or TRS with two rings on the plug) carry the signal twice with opposite polarity. The receiver flips one copy and adds them, so any hum picked up along the way cancels. Use balanced cables for anything long.
+
+#### Phantom Power
+
+Condensers need electricity, and the interface sends it, 48 volts, up the same cable. That's **phantom power**, the button marked **48V**.
+
+- Dynamic mics on balanced cables ignore it.
+- **Ribbons: be careful.** Many modern ribbons tolerate it, but some vintage designs, a miswired or shorted cable, or plugging in while it's live can damage the ribbon. Leave it off unless the manual says otherwise.
+- Turn it **off**, wait a few seconds, then plug or unplug. Mute the speakers first, because it pops.
+- Many interfaces switch 48V for two inputs at once. Check before you add a ribbon next to a condenser.
+
+#### Gain Staging: One Rule, Four Places
+
+**Gain staging** means keeping the signal comfortable at each step: well above the noise, well below the ceiling.
+
+```mermaid
+flowchart LR
+  A["Source plays at real loudness"] --> B["Preamp gain: peaks near -12 dBFS"]
+  B --> C["Clip gain: rough evenness"]
+  C --> D["Plugins: output matches input"]
+  D --> E["Mix bus: peaks near -6 dBFS"]
+```
+
+*Figure 6. Levels to aim for. They're targets with slack, not commandments.*
+
+1. Ask for the **loudest part** of the song, not a polite "check, one two." People get 6 dB louder when they perform.
+2. Turn up the preamp until peaks land around **−12 dBFS**. Average level will be near −18 to −24. That looks small. It's right.
+3. Watch for the clip light. **Preamp clipping can't be undone**; a quiet 24-bit take can simply be turned up.
+4. Inside the DAW, the mixer works in 32-bit floating point, which effectively can't clip between tracks. But plugins that imitate analog gear react to level, and the final file has a hard ceiling. So keep the same habits.
+
+> [!NOTE]
+> **"32-bit float recording"** on some recorders means two converters cover a huge range, so gain matters far less. It doesn't stop the *microphone* from distorting, or the singer from being too far away.
+
+> **Try It Yourself (10 mins):** Set gain for speech so normal talking peaks at −18 dBFS. Now shout as you would in a chorus. What's the peak? That's why you test loud. (b) Your peaks hit −2 dBFS in rehearsal. How much should you lower the preamp to reach −12?
+
+### 11. Sample Rate and Bit Depth Without the Myths
+
+Digital audio measures the voltage thousands of times a second and writes each value down. *How often* is the **sample rate**. *How finely* is the **bit depth**. More has been written nonsensically about these two numbers than about any other topic in audio.
+
+#### Sample Rate Sets the Highest Frequency. That's All.
+
+A sample rate of 48,000 captures everything below 24,000 Hz. Captures it **exactly**, not as a staircase: the converter rebuilds the one smooth curve that fits the samples. Drawing stair steps between dots is a picture of the *storage*, not the sound. (The sampling theorem says why, and the Signal Processing guide proves it out.) Anything above the limit must be filtered off before sampling, or it folds down as false tones, called **aliasing**.
+
+| Rate | Use it for |
+|---|---|
+| **44.1 kHz** | Old CD standard; fine if a project already uses it |
+| **48 kHz** | Default: video, games, podcasts, Atmos |
+| **96 kHz** | Recordings you'll slow down a lot; certain clients. Doubles file size and CPU |
+
+Some processing does benefit from higher rates inside, notably distortion, and good plugins handle that by **oversampling** on their own.
+
+#### Bit Depth Sets the Noise Floor. That's All.
+
+Each bit is worth about 6 dB between the loudest sound and the rounding noise.
+
+| Depth | Theoretical range | Use |
+|---|---|---|
+| 16-bit | About 98 dB | Final CD-style delivery |
+| 24-bit | About 146 dB | Recording (real converters reach roughly 110–125) |
+| 32-bit float | Effectively unlimited inside the DAW | Processing, passing files between programs |
+
+Record at **24-bit**. You leave 12 dB of headroom and still sit far above any noise your room can't beat. When you finally export to 16-bit, turn on **dither**, a whisper of noise that turns ugly rounding errors into a smooth hiss. Dither once, at the end.
+
+#### True Peak: The Curve Between the Dots
+
+Because the real waveform is the curve, it can rise *above* the highest sample.
+
+![A sine wave whose stored samples all sit at 0.71 while the curve between them reaches 1.0](figures/intersample-peak.svg)
+
+*Figure 7. Every stored sample is at −3.0 dBFS, but the rebuilt waveform reaches 0.0.*
+
+This is a real computed case, a tone at a quarter of the sample rate. An ordinary peak meter is wrong by 3 dB. A **true peak** meter (**dBTP**) estimates the curve by oversampling. That's why delivery specs say "−1 dBTP."
+
+#### How Big Are the Files?
+
+One mono track at 48 kHz and 24-bit is $48{,}000 \times 3$ bytes per second, about **8.6 MB a minute**. Twenty-four tracks for an hour: about 12 GB.
+
+> **Try It Yourself (10 mins):** (a) What's the highest frequency a 44.1 kHz file can hold? (b) How many megabytes is a 4-minute stereo file at 48 kHz, 24-bit? (c) A forum post says 96 kHz sounds smoother "because there are more steps." In one sentence, what's wrong with that?
+
+### 12. Latency: Why You Hear Yourself Late
+
+Press a key, wait, hear the note. That gap is **latency**, and it can wreck a performance. The computer handles audio in chunks called **buffers**, because it can't do everything at once. Bigger chunks mean safer processing and longer waits.
+
+$$ \text{one buffer} = \frac{\text{buffer size}}{\text{sample rate}} $$
+
+| Buffer (samples) | One buffer at 48 kHz | Good for |
+|---|---|---|
+| 64 | 1.3 ms | Playing software instruments, if the computer copes |
+| 128 | 2.7 ms | Recording |
+| 256 | 5.3 ms | Recording, smaller computers |
+| 1,024 | 21.3 ms | Mixing |
+
+You wait for at least one buffer in and one out, plus converters and safety margins, so the **round trip** is more than twice the table. Most DAWs display it. Sound travels about 30 cm in 0.9 ms, so a 5 ms delay is like standing 1.7 m from your amp. Under roughly 10 ms is comfortable for most players; singers on headphones are the pickiest, because the late copy combs against the voice in their own skull.
+
+#### Three Ways Around It
+
+1. **Direct monitoring.** The interface feeds the mic straight to the headphones, skipping the computer. Nearly zero delay. **Mute that track in the DAW** or you'll hear it twice.
+2. **Small buffer, few plugins.** Record at 128, then raise to 1,024 for mixing. Look-ahead limiters and linear-phase EQs add their own delay, so bypass them while recording.
+3. **Freeze or bounce** heavy instrument tracks to audio first.
+
+Clicks and pops during recording are **dropouts**: the computer missed its deadline. Raise the buffer one notch, plug in the laptop, close the browser. On Windows, use the maker's **ASIO** driver.
+
+> [!NOTE]
+> **Recorded too late?** DAWs shift takes to compensate for the round trip, using what the driver reports. If overdubs land consistently late, record the metronome back through a cable from output to input, measure the offset, and enter it in the settings.
+
+> **Try It Yourself (10 mins):** (a) How long is a 512-sample buffer at 48 kHz? (b) Find your DAW's latency display. Write down the round trip at the smallest and largest buffers. (c) Two players stand 6 m apart on a stage. How late do they hear each other, in milliseconds?
+
+### 13. Running a Session: Takes, Comping and Care
+
+A session is ten percent technology and ninety percent keeping a nervous human comfortable. The engineer's job is to be ready, boring and kind.
+
+#### Before Anyone Arrives
+
+- Template open, tracks **named** (`Lead Vox`, not `Audio 14`), tempo and key entered, click working.
+- Cables tested, stands up, headphone mix roughed in, spare cable, water on the floor (never on the desk).
+- **Agree on the paperwork early:** who's credited, who owns the recording, who gets copies. Section 39 has the short version.
+- Fridge off, phone in airplane mode, door sign up. (Put your car keys in the fridge so you remember to turn it back on.)
+
+#### During
+
+1. **Record the warm-up.** Relaxed first takes win more often than anyone admits.
+2. Get three or four **full takes** before fixing details.
+3. Take notes as you go: a lyric sheet with marks per take. `++` great, `ok`, `x` for a wrong word. Symbols, not colors.
+4. **Punch in** (record over a small spot) for single bad lines. Start two bars early so breath and energy match.
+5. Give one instruction at a time, phrased as an image rather than a fault. "Tell it to one person" works; "you were flat" makes the next take flat too.
+6. **Record 30 seconds of silence** in the room. You'll need that **room tone** for edits.
+7. Quit before the voice does. Usually that's well under three hours.
+
+#### Comping
+
+**Comping** means building one performance from the best parts of several takes. Most DAWs stack them in **take lanes**.
+
+- Choose by **feel first, pitch second**. Timing and tuning can be nudged; conviction can't.
+- Pick phrases, not syllables. Ten edits per line sounds like ten edits per line.
+- Cut in silence or on a breath or consonant, never mid-vowel, with a **crossfade** of 5–20 ms.
+- Check that breaths make sense: two in a row is a giveaway.
+- Listen through once with your eyes shut. If you notice an edit, redo it.
+
+> [!TIP]
+> **Print a rough mix the same day.** Artists fall in love with it, you remember what you were hearing, and a month later it reminds you what the song was about before you improved it to death.
+
+> **Try It Yourself (30 mins):** Record yourself reading or singing one 30-second passage three times. Mark a sheet while listening once through each. Build a comp using at least one phrase from every take, with crossfades. Then export it and ask a friend how many edits they hear.
+
+### 14. Editing: Cleaning Up Without Killing It
+
+Editing happens before mixing. Mixing around a mistake costs an hour; removing it costs a minute. The rule: **save a copy, edit the copy, stop when it's clean, not when it's perfect.**
+
+#### The Pass, in Order
+
+1. **Trim and fade.** Cut dead space, and put a short fade on each clip edge. A cut away from zero makes a click because the waveform jumps; a 5 ms fade removes the jump.
+2. **Remove noises.** Chair creaks, count-ins, coughs. Lower breaths by 6–10 dB rather than deleting them. A singer who never inhales is unsettling.
+3. **Even out with clip gain.** Raise the mumbled line, lower the shouted one. Do it *before* the compressor, so the compressor has an easy day.
+4. **Timing.** Fix what bothers you, using your ears first and the grid second. Quantizing everything to 100% removes the reason you hired a human. Move groups of drum mics **together**, or their phase relationship breaks.
+5. **Pitch.** Correct sour notes gently. Transparent tuning keeps vibrato and slides and moves only the average. Heavy tuning is a style: choose it, don't drift into it.
+6. **Noise reduction, lightly.** These tools learn a noise "fingerprint" and subtract it. Too much makes a watery, chirping sound. Aim for *less noticeable*, not silent; the music will hide the rest.
+7. **Consolidate and label,** then save as a new version: `song_mix_01`.
+
+#### Two Editing Skills to Steal
+
+**The crossfade.** When joining two pieces of the same steady sound, use an *equal-gain* fade (they're alike, so they add fully). When joining two different sounds, use *equal-power* (they add like strangers, so an equal-gain fade would dip about 3 dB in the middle).
+
+**The nudge test.** Unsure if a moved note is better? Loop two bars and toggle undo and redo. If you can't choose after three loops, it doesn't matter. Move on.
+
+#### Know When to Stop
+
+A take with a spine-tingling moment and one late chord is a great take. If you're zoomed in so far you can see single samples and nothing is clicking, zoom out and play the song.
+
+> **Try It Yourself (20 mins):** Take your comp from Section 13. Trim it, fade every edge, lower the breaths by 8 dB, and even out the phrases using clip gain only. Bypass-compare by exporting both. (b) Why should all the microphones on a drum kit be moved as a group?
