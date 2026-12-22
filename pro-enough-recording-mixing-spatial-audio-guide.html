@@ -2311,7 +2311,7 @@ t["bass"] = saturate(t["bass"], 6)
 <pre><code class="language-text">4 space + buses        peak  -3.5 true  -2.8 LUFS -18.9 crest 18.3 corr +0.82 mono -0.5
 5 master               peak  -1.1 true  -1.1 LUFS -14.0 crest 15.9 corr +0.82 mono -0.5
 </code></pre>
-<p>At most, the limiter took off <strong>3.5 dB</strong>, on the drum hits. Crest factor went from 18.3 to 15.9. Stereo width and mono behavior didn't change. All three requirements check out: −14.0 LUFS, −1.1 dBTP, and nothing disappears in mono.</p>
+<p>At most, the limiter took off <strong>3.5 dB</strong>, on the drum hits. Crest factor went from 18.3 to 15.9. Stereo width and mono behavior didn't change. All three requirements check out: −14.0 LUFS, −1.1 dBTP, and nothing disappears in mono. (That's the usual 4-times meter. Oversampling 16 times finds −0.9, because a peak can hide between even those extra points. If a delivery spec is strict, set the ceiling a few tenths lower.)</p>
 <h4 id="how-the-limiter-avoids-clicks">How the Limiter Avoids Clicks</h4>
 <p>It looks 5 ms <em>ahead</em>, finds the gain each upcoming peak needs, takes the lowest value in that window, and then smooths it so the volume glides down before the hit. It reads <em>true</em> peaks, from a 4-times oversampled copy. The tests push noise into it 18 dB hot and check that the result stays under −1 dBTP.</p>
 <h4 id="if-wed-gone-louder">If We'd Gone Louder</h4>

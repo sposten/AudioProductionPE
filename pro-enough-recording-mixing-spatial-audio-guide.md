@@ -1407,7 +1407,7 @@ Getting from −18.9 to −14 needs around 5 dB of gain, but peaks at −3.5 hav
 5 master               peak  -1.1 true  -1.1 LUFS -14.0 crest 15.9 corr +0.82 mono -0.5
 ```
 
-At most, the limiter took off **3.5 dB**, on the drum hits. Crest factor went from 18.3 to 15.9. Stereo width and mono behavior didn't change. All three requirements check out: −14.0 LUFS, −1.1 dBTP, and nothing disappears in mono.
+At most, the limiter took off **3.5 dB**, on the drum hits. Crest factor went from 18.3 to 15.9. Stereo width and mono behavior didn't change. All three requirements check out: −14.0 LUFS, −1.1 dBTP, and nothing disappears in mono. (That's the usual 4-times meter. Oversampling 16 times finds −0.9, because a peak can hide between even those extra points. If a delivery spec is strict, set the ceiling a few tenths lower.)
 
 #### How the Limiter Avoids Clicks
 
